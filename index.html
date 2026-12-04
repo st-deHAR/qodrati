@@ -889,6 +889,207 @@
             </div>
         </div>
     </div>
+    <!-- زر ومشهد العرض التلقائي لتصوير فيديوهات منصة قُدراتي (للأدمن فقط) -->
+<div id="qodrati-virtual-cursor" aria-hidden="true"></div>
+
+<button type="button" id="qodrati-demo-fab" onclick="runQodratiAutoPromo()">
+    <i class="fa-solid fa-clapperboard"></i>
+    <span>تشغيل فيديو تلقائي</span>
+</button>
+
+<div id="qodrati-demo-overlay" role="dialog" aria-modal="true" aria-label="عرض منصة قدراتي التلقائي">
+    <div class="qodrati-demo-card space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+            <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 text-xs font-extrabold">
+                    <i class="fa-solid fa-bolt"></i> قدراتي في 15 ثانية
+                </span>
+                <span id="qodratiDemoStepTag" class="text-[11px] text-slate-400 font-bold">قسم الكمي</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span id="qodratiDemoTimer" class="font-mono text-xs font-black text-amber-400 bg-slate-900 px-2.5 py-1 rounded-lg">8s</span>
+                <button type="button" onclick="stopQodratiAutoPromo()" class="text-slate-400 hover:text-white p-1" aria-label="إغلاق">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+        </div>
+
+        <h3 id="qodratiDemoQuestion" class="text-base font-extrabold leading-relaxed"></h3>
+
+        <div id="qodratiDemoOptions" class="space-y-2.5"></div>
+
+        <div id="qodratiDemoExplain" class="hidden p-3.5 rounded-xl bg-emerald-950/50 border border-emerald-500/50 text-xs space-y-1.5">
+            <div class="font-extrabold text-emerald-300"><i class="fa-solid fa-circle-check"></i> الفكرة السريعة للحل:</div>
+            <p id="qodratiDemoExplainText" class="text-slate-200 leading-relaxed"></p>
+        </div>
+
+        <div id="qodratiDemoCta" class="hidden pt-2 border-t border-slate-700 flex items-center justify-between gap-2">
+            <div class="text-[11px] text-slate-300 font-bold">
+                اختبر نفسك وشاركها مع زميلك 👇
+            </div>
+            <a href="https://st-dehar.github.io/qodrati/" target="_blank" rel="noopener" class="btn-primary px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap">
+                ادخل قُدراتي
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    // التحقق من أن المستخدم الحالي هو الأدمن لإظهار الزر له فقط
+    function syncAdminPromoVisibility() {
+        const fab = document.getElementById("qodrati-demo-fab");
+        if (!fab) return;
+
+        const adminStatsEl = document.getElementById("adminVisitorStats");
+        const notifTabsEl = document.getElementById("notifTabs");
+        const isUserLoggedIn = !document.getElementById("navUserArea")?.classList.contains("hidden");
+
+        const isAdminActive = Boolean(
+            window.isAdmin === true ||
+            (adminStatsEl && !adminStatsEl.classList.contains("hidden")) ||
+            (notifTabsEl && !notifTabsEl.classList.contains("hidden"))
+        );
+
+        if (isUserLoggedIn && isAdminActive) {
+            fab.classList.add("admin-visible");
+        } else {
+            fab.classList.remove("admin-visible");
+        }
+    }
+
+    // مراقبة تغير حالة واجهة الأدمن عند تسجيل الدخول أو الخروج
+    const adminObserver = new MutationObserver(syncAdminPromoVisibility);
+    ["adminVisitorStats", "notifTabs", "navUserArea"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) adminObserver.observe(el, { attributes: true, attributeFilter: ["class"] });
+    });
+    document.addEventListener("DOMContentLoaded", syncAdminPromoVisibility);
+    setTimeout(syncAdminPromoVisibility, 1200);
+
+    const DEMO_SCENES = [
+        {
+            tag: "القسم الكمي • سرعة الحل",
+            question: "إذا كان سعر سلعة 200 ريال، وخُفّضت بنسبة 25% ثم رُفعت بنسبة 20%، فكم يصبح سعرها النهائي؟",
+            options: [
+                "200 ريال",
+                "180 ريال",
+                "190 ريال",
+                "210 ريال"
+            ],
+            pickedIndex: 1,
+            correctIndex: 1,
+            explanation: "بعد تخفيض 25% يصبح السعر 150 ريال، ثم زيادة 20% على 150 تعني إضافة 30 ريال ليصبح 180 ريال."
+        },
+        {
+            tag: "القسم اللفظي • التناظر اللفظي",
+            question: "اختر العلاقة المشابهة للعلاقة (مِشرط : جَرّاح):",
+            options: [
+                "قلم : كاتب",
+                "كتاب : مكتبة",
+                "سفينة : بحر",
+                "مطر : سحاب"
+            ],
+            pickedIndex: 0,
+            correctIndex: 0,
+            explanation: "المِشرط أداة يستخدمها الجرّاح في عمله، تماماً كالقلم أداة يستخدمها الكاتب."
+        }
+    ];
+
+    let demoTimers = [];
+    let currentSceneIdx = 0;
+
+    function clearDemoTimers() {
+        demoTimers.forEach(id => clearTimeout(id));
+        demoTimers.forEach(id => clearInterval(id));
+        demoTimers = [];
+    }
+
+    function moveCursorTo(el, clickPulse = false) {
+        const cursor = document.getElementById("qodrati-virtual-cursor");
+        if (!el || !cursor) return;
+        const rect = el.getBoundingClientRect();
+        cursor.style.opacity = "1";
+        cursor.style.left = `${rect.left + rect.width * 0.5}px`;
+        cursor.style.top = `${rect.top + rect.height * 0.5}px`;
+
+        if (clickPulse) {
+            const t1 = setTimeout(() => {
+                cursor.style.transform = "translate(-50%, -50%) scale(0.75)";
+            }, 560);
+            const t2 = setTimeout(() => {
+                cursor.style.transform = "translate(-50%, -50%) scale(1)";
+            }, 720);
+            demoTimers.push(t1, t2);
+        }
+    }
+
+    window.runQodratiAutoPromo = function () {
+        clearDemoTimers();
+        const overlay = document.getElementById("qodrati-demo-overlay");
+        const scene = DEMO_SCENES[currentSceneIdx % DEMO_SCENES.length];
+        currentSceneIdx++;
+
+        document.getElementById("qodratiDemoStepTag").textContent = scene.tag;
+        document.getElementById("qodratiDemoQuestion").textContent = scene.question;
+        document.getElementById("qodratiDemoExplain").classList.add("hidden");
+        document.getElementById("qodratiDemoCta").classList.add("hidden");
+        document.getElementById("qodratiDemoExplainText").textContent = scene.explanation;
+
+        const optionsWrap = document.getElementById("qodratiDemoOptions");
+        optionsWrap.innerHTML = "";
+
+        const letters = ["أ", "ب", "ج", "د"];
+        scene.options.forEach((optText, idx) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "qodrati-demo-option";
+            btn.dataset.idx = idx;
+            btn.innerHTML = `<span class="text-amber-400 ml-2">(${letters[idx]})</span> ${optText}`;
+            optionsWrap.appendChild(btn);
+        });
+
+        overlay.classList.add("active");
+
+        let secondsLeft = 8;
+        const timerEl = document.getElementById("qodratiDemoTimer");
+        timerEl.textContent = `${secondsLeft}s`;
+
+        const countdown = setInterval(() => {
+            secondsLeft = Math.max(0, secondsLeft - 1);
+            timerEl.textContent = `${secondsLeft}s`;
+            if (secondsLeft === 0) clearInterval(countdown);
+        }, 1000);
+        demoTimers.push(countdown);
+
+        const tPick = setTimeout(() => {
+            const targetBtn = optionsWrap.querySelector(`[data-idx="${scene.pickedIndex}"]`);
+            moveCursorTo(targetBtn, true);
+            if (targetBtn) targetBtn.classList.add("is-picked");
+        }, 3200);
+
+        const tReveal = setTimeout(() => {
+            const allBtns = optionsWrap.querySelectorAll(".qodrati-demo-option");
+            allBtns.forEach((btn, idx) => {
+                if (idx === scene.correctIndex) btn.classList.add("is-correct");
+            });
+            document.getElementById("qodratiDemoExplain").classList.remove("hidden");
+            document.getElementById("qodratiDemoCta").classList.remove("hidden");
+            const cursor = document.getElementById("qodrati-virtual-cursor");
+            if (cursor) cursor.style.opacity = "0";
+        }, 4400);
+
+        demoTimers.push(tPick, tReveal);
+    };
+
+    window.stopQodratiAutoPromo = function () {
+        clearDemoTimers();
+        document.getElementById("qodrati-demo-overlay").classList.remove("active");
+        const cursor = document.getElementById("qodrati-virtual-cursor");
+        if (cursor) cursor.style.opacity = "0";
+    };
+})();
+</script>
 
     <!-- منطق الواجهة؛ البيانات الأساسية تُزامن عبر Firebase -->
     <script src="script.js"></script>
