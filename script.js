@@ -2671,24 +2671,8 @@ const response = await fetch(`${baseUrl}/questions/extract`, {
 
         function getLocalUsers() { return []; } // لم تعد الحسابات المحلية مستخدمة.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // =====================================================================
-// نظام اختبار تحديد المستوى + شارات المستوى في الدوري والمجتمع
+// نظام اختبار تحديد المستوى + شارات الدوري والمجتمع + تنظيف المرفقات
 // =====================================================================
 let placementBank = [];
 let ptCurrentQuestions = [];
@@ -2699,7 +2683,6 @@ let ptLastResult = null;
 const PT_STORAGE_KEY = 'qudurat_placement_badge_v1';
 const PT_PROMPT_SEEN_KEY = 'qudurat_placement_prompt_seen';
 
-// 1. استرجاع تقييم الطالب المحفوظ لإظهاره بجانب اسمه في كل مكان
 function getSavedPlacementBadge() {
   try {
     const raw = localStorage.getItem(PT_STORAGE_KEY);
@@ -2709,16 +2692,15 @@ function getSavedPlacementBadge() {
   }
 }
 
-// دالة جاهزة لاستدعائها بجانب اسم أي طالب في الدوري أو المجتمع
 function renderStudentLevelBadge(badgeData) {
   if (!badgeData || typeof badgeData.totalPct !== 'number') return '';
+  const safeTitle = typeof escapeHTML === 'function' ? escapeHTML(badgeData.shortTitle || 'مُقيَّم') : (badgeData.shortTitle || 'مُقيَّم');
   return `<span class="inline-flex items-center gap-1 px-2 py-0.5 mr-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-extrabold align-middle">
     <span>🏆</span>
-    <span>${badgeData.totalPct}% • ${escapeHTML(badgeData.shortTitle || 'مُقيَّم')}</span>
+    <span>${badgeData.totalPct}% • ${safeTitle}</span>
   </span>`;
 }
 
-// تحديث شارة الطالب في الواجهة، الدوري، ومنشورات المجتمع تلقائياً
 function applyPlacementBadgesAcrossApp() {
   const saved = getSavedPlacementBadge();
   const previewBox = document.getElementById('ptCurrentBadgePreview');
@@ -2729,14 +2711,12 @@ function applyPlacementBadgesAcrossApp() {
     previewBox.classList.remove('hidden');
   }
 
-  // إضافة الشارة تلقائياً بجانب اسم المستخدم الحالي في الدوري أو المجتمع
   const currentUserName = (typeof currentUser !== 'undefined' && currentUser?.displayName)
     ? currentUser.displayName.trim()
     : (localStorage.getItem('qudurat_guest_name') || '').trim();
 
   if (!saved || !currentUserName) return;
 
-  // البحث عن عناصر أسماء الطلاب في الدوري والمجتمع وإرفاق الشارة بها
   document.querySelectorAll('[data-student-name], .league-player-name, .community-author-name').forEach(el => {
     const nameText = (el.getAttribute('data-student-name') || el.textContent || '').trim();
     if (nameText.includes(currentUserName) && !el.querySelector('.pt-auto-badge')) {
@@ -2748,7 +2728,6 @@ function applyPlacementBadgesAcrossApp() {
   });
 }
 
-// 2. إظهار نافذة الترحيب عند دخول الطالب لأول مرة (إذا لم يختبر بعد)
 function initPlacementWelcomePrompt() {
   applyPlacementBadgesAcrossApp();
   const saved = getSavedPlacementBadge();
@@ -2774,14 +2753,6 @@ function dismissPlacementWelcome() {
   document.getElementById('placementWelcomeModal')?.classList.add('hidden');
 }
 
-// تشغيل التهيئة عند تحميل الصفحة
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initPlacementWelcomePrompt);
-} else {
-  initPlacementWelcomePrompt();
-}
-
-// 3. تحميل الأسئلة من ملف qudurat_questions.json
 async function loadPlacementQuestionsBank() {
   if (placementBank.length > 0) return placementBank;
   try {
@@ -2808,7 +2779,6 @@ function shufflePlacementArray(arr) {
   return copy;
 }
 
-// 4. بدء الاختبار (15 كمي + 15 لفظي)
 async function startPlacementTest(quantCount = 15, verbalCount = 15) {
   const bank = await loadPlacementQuestionsBank();
   if (!bank.length) return;
@@ -2830,33 +2800,34 @@ async function startPlacementTest(quantCount = 15, verbalCount = 15) {
   renderPlacementQuestion();
 }
 
-// 5. عرض السؤال مع تباين واضح باللون الأخضر عند الاختيار
 function renderPlacementQuestion() {
   const q = ptCurrentQuestions[ptCurrentIndex];
   if (!q) return;
 
   const total = ptCurrentQuestions.length;
+  const answeredTotal = Object.keys(ptUserAnswers).length;
   const sectionLabel = q.category === 'quant' ? 'القسم الكمي' : 'القسم اللفظي';
+  const safeText = typeof escapeHTML === 'function' ? escapeHTML(q.text) : q.text;
 
   const counterEl = document.getElementById('ptProgressText');
-  if (counterEl) {
-    counterEl.textContent = `السؤال ${ptCurrentIndex + 1} من ${total}`;
-  }
+  if (counterEl) counterEl.textContent = `السؤال ${ptCurrentIndex + 1} من ${total}`;
+
+  const answeredEl = document.getElementById('ptAnsweredCount');
+  if (answeredEl) answeredEl.textContent = `تمت إجابة ${answeredTotal} من ${total}`;
 
   const tagEl = document.getElementById('ptSectionTag');
-  if (tagEl) {
-    tagEl.textContent = `${sectionLabel} • ${q.subTopic || ''}`;
-  }
+  if (tagEl) tagEl.textContent = `${sectionLabel} • ${q.subTopic || ''}`;
 
   const barEl = document.getElementById('ptProgressBar');
-  if (barEl) {
-    barEl.style.width = `${((ptCurrentIndex + 1) / total) * 100}%`;
+  if (barEl) barEl.style.width = `${Math.round(((ptCurrentIndex + 1) / total) * 100)}%`;
+
+  const nextBtn = document.getElementById('ptNextBtn');
+  if (nextBtn) {
+    nextBtn.textContent = ptCurrentIndex === total - 1 ? 'إنهاء الاختبار وعرض النتيجة ✓' : 'التالي ←';
   }
 
   const textEl = document.getElementById('ptQuestionText');
-  if (textEl) {
-    textEl.innerHTML = escapeHTML(q.text).replace(/\n/g, '<br>');
-  }
+  if (textEl) textEl.innerHTML = safeText.replace(/\n/g, '<br>');
 
   const svgContainer = document.getElementById('ptSvgContainer');
   if (svgContainer) {
@@ -2869,10 +2840,10 @@ function renderPlacementQuestion() {
     }
   }
 
-  // خيارات عالية التباين (الأخضر الساطع للخيار المحدد)
   const optionsContainer = document.getElementById('ptOptionsContainer');
   if (optionsContainer) {
     optionsContainer.innerHTML = q.options.map((opt, idx) => {
+      const safeOpt = typeof escapeHTML === 'function' ? escapeHTML(opt) : opt;
       const isSelected = ptUserAnswers[ptCurrentIndex] === idx;
       const btnStyle = isSelected
         ? 'border-2 border-emerald-400 bg-emerald-500 text-slate-950 font-black shadow-lg shadow-emerald-500/30 scale-[1.01]'
@@ -2889,9 +2860,9 @@ function renderPlacementQuestion() {
             <span class="w-8 h-8 rounded-xl border flex items-center justify-center text-sm font-black shrink-0 ${badgeStyle}">
               ${['أ', 'ب', 'ج', 'د'][idx] || idx + 1}
             </span>
-            <span class="text-base">${escapeHTML(opt)}</span>
+            <span class="text-base">${safeOpt}</span>
           </div>
-          ${isSelected ? '<span class="text-lg font-black shrink-0">✓ محدد</span>' : ''}
+          ${isSelected ? '<span class="text-sm font-black px-2.5 py-1 rounded-lg bg-slate-950 text-emerald-400 shrink-0">✓ محدد</span>' : ''}
         </button>
       `;
     }).join('');
@@ -2919,8 +2890,7 @@ function prevPlacementQuestion() {
   }
 }
 
-// 6. حساب النتيجة وتثبيت شارة المستوى بجانب اسم الطالب
-async function finishPlacementTest() {
+function finishPlacementTest() {
   let quantTotal = 0, quantCorrect = 0;
   let verbalTotal = 0, verbalCorrect = 0;
 
@@ -2971,13 +2941,11 @@ async function finishPlacementTest() {
     updatedAt: Date.now()
   };
 
-  // حفظ التقييم محلياً وفي السحابة ليظهر بجانب اسم الطالب في الدوري والمجتمع
   localStorage.setItem(PT_STORAGE_KEY, JSON.stringify(ptLastResult));
   if (typeof syncPlacementBadgeToCloud === 'function') {
     syncPlacementBadgeToCloud(ptLastResult);
   }
 
-  // تحديث شاشة النتيجة
   document.getElementById('ptTotalScore').textContent = `${totalPct}%`;
   document.getElementById('ptQuantScore').textContent = `${quantPct}%`;
   document.getElementById('ptQuantDetails').textContent = `${quantCorrect} / ${quantTotal} صحيح`;
@@ -2996,7 +2964,6 @@ function resetPlacementTest() {
   document.getElementById('placementIntro')?.classList.remove('hidden');
 }
 
-// 7. مشاركة النتيجة مباشرة كمنشور في «مجتمع قدراتي»
 async function sharePlacementToCommunity() {
   if (!ptLastResult) return;
 
@@ -3006,31 +2973,65 @@ async function sharePlacementToCommunity() {
     `• القسم اللفظي: ${ptLastResult.verbalPct}% (${ptLastResult.verbalCorrect}/${ptLastResult.verbalTotal})\n` +
     `من يتحدى نتيجتي؟ 💪🔥`;
 
-  // محاولة النشر التلقائي عبر دالة المجتمع الموجودة في المنصة
   if (typeof createCommunityPost === 'function') {
     await createCommunityPost(postContent, { placementBadge: ptLastResult });
     if (typeof showToast === 'function') {
-      showToast('تم نشر نتيجتك في مجتمع قدراتي بنجاح! 🎉', 'success');
+      showToast('تم نشر نتيجتك في مجتمع قُدراتي بنجاح! 🎉', 'success');
     }
     return;
   }
 
-  // أو تعبئة حقل النشر في قسم المجتمع والانتقال إليه مباشرة
-  const communityInput = document.getElementById('communityPostInput') || document.querySelector('textarea[placeholder*="مجتمع"], textarea[placeholder*="اكتب"]');
+  const communityInput = document.getElementById('commentInput') || document.getElementById('communityPostInput');
   if (communityInput) {
+    if (typeof switchTab === 'function') switchTab('community');
     communityInput.value = postContent;
     communityInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
     communityInput.focus();
     if (typeof showToast === 'function') {
-      showToast('تم تجهيز بطاقة نتيجتك في صندوق المجتمع، اضغط نشر الآن!', 'success');
+      showToast('تم تجهيز نتيجتك في صندوق المجتمع، اضغط نشر الآن!', 'success');
     }
   } else if (navigator.clipboard) {
     await navigator.clipboard.writeText(postContent);
     if (typeof showToast === 'function') {
-      showToast('تم نسخ نتيجتك! الصقها الآن في مجتمع قدراتي لمشاركتها.', 'success');
+      showToast('تم نسخ نتيجتك! الصقها الآن في مجتمع قُدراتي.', 'success');
     }
   }
 }
 
+// منع ظهور أي شارة أو نص "صورة مرفقة" إذا لم يكن هناك صورة فعلية مرفقة
+function cleanFalseAttachmentLabels() {
+  document.querySelectorAll('.community-post, .community-comment, .post-card, .comment-item, #commentsFeed > div, #repliesList > div').forEach(card => {
+    const imgs = card.querySelectorAll('img');
+    const hasRealImg = Array.from(imgs).some(img => {
+      const src = (img.getAttribute('src') || '').trim();
+      const hidden = img.closest('.hidden') || img.classList.contains('hidden');
+      return !hidden && src && src !== 'null' && src !== 'undefined' && !src.includes('avatar');
+    });
 
+    if (!hasRealImg) {
+      card.querySelectorAll('[data-attachment-badge], .attachment-badge, .media-badge').forEach(el => el.remove());
+      card.querySelectorAll('span, div, p, small').forEach(el => {
+        if (el.children.length === 0 && /صورة مرفقة|مرفق صورة|يوجد مرفق/i.test(el.textContent || '')) {
+          el.remove();
+        }
+      });
+    }
+  });
+}
 
+const _qodratiObserver = new MutationObserver(() => {
+  cleanFalseAttachmentLabels();
+  applyPlacementBadgesAcrossApp();
+});
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => {
+    initPlacementWelcomePrompt();
+    cleanFalseAttachmentLabels();
+    _qodratiObserver.observe(document.body, { childList: true, subtree: true });
+  });
+} else {
+  initPlacementWelcomePrompt();
+  cleanFalseAttachmentLabels();
+  _qodratiObserver.observe(document.body, { childList: true, subtree: true });
+}
