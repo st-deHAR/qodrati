@@ -55,22 +55,42 @@ api.authWithUsername = async (username, password, gender) => {
     // بعض إعدادات Firebase تعيد invalid-credential للحساب غير الموجود أيضًا؛ نفحص فهرس اسم المستخدم قبل إنشاء الحساب.
     const nameCheck = await getDoc(doc(db, 'usernames', normalized));
     if (nameCheck.exists()) throw new Error('اسم المستخدم موجود بالفعل، وكلمة المرور غير صحيحة.');
-    credential = await createUserWithEmailAndPassword(auth, email, password);
+   credential = await createUserWithEmailAndPassword(auth, email, password);
     const uid = credential.user.uid;
     try {
       await runTransaction(db, async tx => {
         const usernameRef = doc(db, 'usernames', normalized);
         const nameSnap = await tx.get(usernameRef);
-        if (nameSnap.exists() && nameSnap.data().uid !== uid) throw new Error('اسم المستخدم مستخدم بالفعل. اختر اسمًا آخر.');
-        tx.set(usernameRef, { uid, username: username.trim(), createdAt: serverTimestamp() });
-        tx.set(userRef(uid), { uid, username: username.trim(), usernameLower: normalized, gender, role: 'student', weeklyPoints: 0, totalPoints: 0, points: 0, weekId: '', dailyStreak: 0, lastDailyDate: '', duelsWon: 0, joinedAt: new Date().toISOString(), createdAt: serverTimestamp() });
+        if (nameSnap.exists() && nameSnap.data().uid !== uid) {
+          throw new Error('اسم المستخدم مستخدم بالفعل. اختر اسمًا آخر.');
+        }
+        tx.set(userRef(uid), {
+          uid,
+          username: username.trim(),
+          usernameLower: normalized,
+          gender,
+          role: 'student',
+          weeklyPoints: 0,
+          totalPoints: 0,
+          points: 0,
+          weekId: '',
+          dailyStreak: 0,
+          lastDailyDate: '',
+          duelsWon: 0,
+          joinedAt: new Date().toISOString(),
+          createdAt: serverTimestamp()
+        });
+        tx.set(usernameRef, {
+          uid,
+          username: username.trim(),
+          createdAt: serverTimestamp()
+        });
       });
       didCreateProfile = true;
     } catch (e) {
       await signOut(auth).catch(() => {});
       throw e;
     }
-  }
   // Ensure profile exists for accounts created in a previous version.
   // Keep the profile and username index in one atomic transaction to satisfy getAfter() rules.
   const profileSnap = await getDoc(userRef(credential.user.uid));
