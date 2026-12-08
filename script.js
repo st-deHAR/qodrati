@@ -2673,4 +2673,250 @@ const response = await fetch(`${baseUrl}/questions/extract`, {
 
 
 
-    
+    // ==========================================
+// نظام اختبار تحديد المستوى المربوط بـ qudurat_questions.json
+// ==========================================
+let placementBank = [];
+let ptCurrentQuestions = [];
+let ptCurrentIndex = 0;
+let ptUserAnswers = {};
+let ptLastResult = null;
+
+// تحميل بنك أسئلة تحديد المستوى من الملف المستقل
+async function loadPlacementQuestionsBank() {
+  if (placementBank.length > 0) return placementBank;
+  try {
+    const res = await fetch('qudurat_questions.json');
+    if (!res.ok) throw new Error('فشل تحميل ملف الأسئلة');
+    const data = await res.json();
+    placementBank = Array.isArray(data) ? data : [];
+    return placementBank;
+  } catch (err) {
+    console.error('Error loading qudurat_questions.json:', err);
+    showToast('تعذر تحميل ملف الأسئلة، تأكد من وجود qudurat_questions.json', 'error');
+    return [];
+  }
+}
+
+// خلط المصفوفة عشوائياً (Fisher-Yates)
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+// بدء اختبار تحديد المستوى (15 كمي + 15 لفظي = 30 سؤال)
+async function startPlacementTest(quantCount = 15, verbalCount = 15) {
+  const bank = await loadPlacementQuestionsBank();
+  if (!bank.length) return;
+
+  const quantPool = shuffleArray(bank.filter(q => q.category === 'quant'));
+  const verbalPool = shuffleArray(bank.filter(q => q.category === 'verbal'));
+
+  const selectedQuant = quantPool.slice(0, Math.min(quantCount, quantPool.length));
+  const selectedVerbal = verbalPool.slice(0, Math.min(verbalCount, verbalPool.length));
+
+  // دمج القسمين وخلطهما (أو يمكنك إبقاء اللفظي ثم الكمي)
+  ptCurrentQuestions = shuffleArray([...selectedQuant, ...selectedVerbal]);
+  ptCurrentIndex = 0;
+  ptUserAnswers = {};
+
+  document.getElementById('placementIntro')?.classList.add('hidden');
+  document.getElementById('placementResult')?.classList.add('hidden');
+  document.getElementById('placementQuizBox')?.classList.remove('hidden');
+
+  renderPlacementQuestion();
+}
+
+// عرض السؤال الحالي (مع دعم SVG بأمان)
+function renderPlacementQuestion() {
+  const q = ptCurrentQuestions[ptCurrentIndex];
+  if (!q) return;
+
+  const total = ptCurrentQuestions.length;
+  const sectionLabel = q.category === 'quant' ? 'القسم الكمي' : 'القسم اللفظي';
+
+  const counterEl = document.getElementById('ptProgressText');
+  if (counterEl) {
+    counterEl.textContent = `السؤال ${ptCurrentIndex + 1} من ${total} • ${sectionLabel} (${q.subTopic || ''})`;
+  }
+
+  const barEl = document.getElementById('ptProgressBar');
+  if (barEl) {
+    barEl.style.width = `${((ptCurrentIndex + 1) / total) * 100}%`;
+  }
+
+  const textEl = document.getElementById('ptQuestionText');
+  if (textEl) {
+    textEl.innerHTML = escapeHTML(q.text).replace(/\n/g, '<br>');
+  }
+
+  // عرض الرسم الهندسي أو البياني إن وجد
+  const svgContainer = document.getElementById('ptSvgContainer');
+  if (svgContainer) {
+    if (q.svg) {
+      svgContainer.innerHTML = q.svg;
+      svgContainer.classList.remove('hidden');
+    } else {
+      svgContainer.innerHTML = '';
+      svgContainer.classList.add('hidden');
+    }
+  }
+
+  // عرض الخيارات
+  const optionsContainer = document.getElementById('ptOptionsContainer');
+  if (optionsContainer) {
+    optionsContainer.innerHTML = q.options.map((opt, idx) => {
+      const isSelected = ptUserAnswers[ptCurrentIndex] === idx;
+      const activeClass = isSelected
+        ? 'border-indigo-500 bg-indigo-500/20 text-white'
+        : 'border-slate-700 bg-slate-800/60 text-slate-200 hover:border-slate-500';
+      return `
+        <button type="button" onclick="selectPlacementOption(${idx})"
+          class="w-full text-right p-4 rounded-2xl border transition font-semibold flex items-center gap-3 ${activeClass}">
+          <span class="w-7 h-7 rounded-full border border-current flex items-center justify-center text-xs shrink-0">
+            ${['أ', 'ب', 'ج', 'د'][idx] || idx + 1}
+          </span>
+          <span>${escapeHTML(opt)}</span>
+        </button>
+      `;
+    }).join('');
+  }
+}
+
+function selectPlacementOption(optionIdx) {
+  ptUserAnswers[ptCurrentIndex] = optionIdx;
+  renderPlacementQuestion();
+}
+
+function nextPlacementQuestion() {
+  if (ptCurrentIndex < ptCurrentQuestions.length - 1) {
+    ptCurrentIndex++;
+    renderPlacementQuestion();
+  } else {
+    finishPlacementTest();
+  }
+}
+
+function prevPlacementQuestion() {
+  if (ptCurrentIndex > 0) {
+    ptCurrentIndex--;
+    renderPlacementQuestion();
+  }
+}
+
+// حساب النتيجة بنظام قياس (50% كمي + 50% لفظي)
+function finishPlacementTest() {
+  let quantTotal = 0, quantCorrect = 0;
+  let verbalTotal = 0, verbalCorrect = 0;
+
+  ptCurrentQuestions.forEach((q, idx) => {
+    const userAns = ptUserAnswers[idx];
+    const isCorrect = userAns === q.correctIndex;
+
+    if (q.category === 'quant') {
+      quantTotal++;
+      if (isCorrect) quantCorrect++;
+    } else {
+      verbalTotal++;
+      if (isCorrect) verbalCorrect++;
+    }
+
+    // حفظ الأخطاء تلقائياً في مجلد "أخطائي" للتدرب عليها لاحقاً
+    if (!isCorrect && typeof saveWrongQuestionToVault === 'function') {
+      saveWrongQuestionToVault(q, userAns);
+    }
+  });
+
+  const quantPct = quantTotal > 0 ? Math.round((quantCorrect / quantTotal) * 100) : 0;
+  const verbalPct = verbalTotal > 0 ? Math.round((verbalCorrect / verbalTotal) * 100) : 0;
+  // الدرجة الكلية الموزونة مثل قياس (متوسط القسمين)
+  const totalPct = Math.round((quantPct + verbalPct) / 2);
+
+  let levelText = 'مبتدئ — تحتاج تأسيساً شاملاً';
+  if (totalPct >= 90) levelText = 'ممتاز — جاهز للاختبار الفعلي (90+)';
+  else if (totalPct >= 80) levelText = 'متقدم — مستوى قوي جداً';
+  else if (totalPct >= 65) levelText = 'متوسط — تحتاج تركيزاً على نقاط الضعف';
+
+  ptLastResult = {
+    totalPct,
+    quantPct,
+    verbalPct,
+    quantCorrect,
+    quantTotal,
+    verbalCorrect,
+    verbalTotal,
+    levelText
+  };
+
+  // تحديث واجهة النتيجة
+  document.getElementById('ptTotalScore').textContent = `${totalPct}%`;
+  document.getElementById('ptQuantScore').textContent = `${quantPct}%`;
+  document.getElementById('ptQuantDetails').textContent = `${quantCorrect} / ${quantTotal} صحيح`;
+  document.getElementById('ptVerbalScore').textContent = `${verbalPct}%`;
+  document.getElementById('ptVerbalDetails').textContent = `${verbalCorrect} / ${verbalTotal} صحيح`;
+  document.getElementById('ptLevelBadge').textContent = levelText;
+
+  document.getElementById('placementQuizBox')?.classList.add('hidden');
+  document.getElementById('placementResult')?.classList.remove('hidden');
+}
+
+function resetPlacementTest() {
+  document.getElementById('placementResult')?.classList.add('hidden');
+  document.getElementById('placementIntro')?.classList.remove('hidden');
+}
+
+// توليد بطاقة مشاركة بالدرجات الثلاث (الكلي + الكمي + اللفظي)
+function sharePlacementResult() {
+  if (!ptLastResult) return;
+  const canvas = document.createElement('canvas');
+  canvas.width = 800;
+  canvas.height = 450;
+  const ctx = canvas.getContext('2d');
+
+  // خلفية البطاقة
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(0, 0, 800, 450);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 30px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('نتيجة اختبار تحديد المستوى - منصة قدراتي', 400, 70);
+
+  // الدرجة الكلية
+  ctx.fillStyle = '#38bdf8';
+  ctx.font = 'bold 72px sans-serif';
+  ctx.fillText(`${ptLastResult.totalPct}%`, 400, 175);
+
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '20px sans-serif';
+  ctx.fillText('الدرجة الكلية الموزونة', 400, 210);
+
+  // الكمي واللفظي
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(120, 250, 250, 110);
+  ctx.fillRect(430, 250, 250, 110);
+
+  ctx.fillStyle = '#38bdf8';
+  ctx.font = 'bold 34px sans-serif';
+  ctx.fillText(`${ptLastResult.quantPct}%`, 245, 305);
+  ctx.fillStyle = '#cbd5e1';
+  ctx.font = '18px sans-serif';
+  ctx.fillText('القسم الكمي', 245, 340);
+
+  ctx.fillStyle = '#fbbf24';
+  ctx.font = 'bold 34px sans-serif';
+  ctx.fillText(`${ptLastResult.verbalPct}%`, 555, 305);
+  ctx.fillStyle = '#cbd5e1';
+  ctx.font = '18px sans-serif';
+  ctx.fillText('القسم اللفظي', 555, 340);
+
+  // تحميل الصورة
+  const link = document.createElement('a');
+  link.download = `natija-qudurat-${ptLastResult.totalPct}.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
