@@ -889,6 +889,47 @@
             </div>
         </div>
     </div>
+    <!-- ابحث عن id="placementResult" في index.html وضع هذا التصميم داخل بطاقة النتيجة -->
+<div id="placementResult" class="hidden space-y-6 animate-fade-in">
+  <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 text-center shadow-2xl">
+    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-xs font-bold mb-4">
+      نتيجة اختبار تحديد المستوى (محاكاة قياس)
+    </div>
+
+    <!-- الدرجة الكلية الموزونة -->
+    <div class="mb-6">
+      <div class="text-slate-400 text-sm mb-1">الدرجة الكلية الموزونة</div>
+      <div id="ptTotalScore" class="text-5xl sm:text-6xl font-black text-white">0%</div>
+      <div id="ptLevelBadge" class="mt-3 inline-block px-4 py-1 rounded-xl text-sm font-bold bg-emerald-500/10 text-emerald-400">
+        المستوى
+      </div>
+    </div>
+
+    <!-- تفصيل الكمي واللفظي -->
+    <div class="grid grid-cols-2 gap-4 max-w-md mx-auto mb-6">
+      <div class="bg-slate-800/70 border border-slate-700/60 rounded-2xl p-4">
+        <div class="text-xs text-slate-400 mb-1">القسم الكمي (50%)</div>
+        <div id="ptQuantScore" class="text-2xl sm:text-3xl font-black text-sky-400">0%</div>
+        <div id="ptQuantDetails" class="text-xs text-slate-500 mt-1">0 / 0 صحيح</div>
+      </div>
+      <div class="bg-slate-800/70 border border-slate-700/60 rounded-2xl p-4">
+        <div class="text-xs text-slate-400 mb-1">القسم اللفظي (50%)</div>
+        <div id="ptVerbalScore" class="text-2xl sm:text-3xl font-black text-amber-400">0%</div>
+        <div id="ptVerbalDetails" class="text-xs text-slate-500 mt-1">0 / 0 صحيح</div>
+      </div>
+    </div>
+
+    <!-- أزرار التحكم -->
+    <div class="flex flex-wrap justify-center gap-3">
+      <button onclick="sharePlacementResult()" class="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm transition">
+        مشاركة بطاقة النتيجة
+      </button>
+      <button onclick="resetPlacementTest()" class="px-6 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm transition">
+        إعادة الاختبار
+      </button>
+    </div>
+  </div>
+</div>
    
 </script>
 
