@@ -449,3 +449,28 @@ onAuthStateChanged(auth, async user => {
 });
 window.firebaseAPI = api;
 window.firebaseReady = Promise.resolve(api);
+
+
+
+
+// أضفها في firebase.js لحفظ شارة المستوى في ملف الطالب السحابي
+window.syncPlacementBadgeToCloud = async function(badgeData) {
+  try {
+    if (!auth?.currentUser || !db) return;
+    const userRef = doc(db, 'users', auth.currentUser.uid);
+    await setDoc(userRef, {
+      placementBadge: {
+        totalPct: badgeData.totalPct,
+        quantPct: badgeData.quantPct,
+        verbalPct: badgeData.verbalPct,
+        shortTitle: badgeData.shortTitle,
+        updatedAt: Date.now()
+      }
+    }, { merge: true });
+  } catch (e) {
+    console.warn('Could not sync placement badge:', e);
+  }
+};
+
+
+
