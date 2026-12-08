@@ -44,64 +44,26 @@ const dayKey = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh',
 api.boot = () => { /* onAuthStateChanged below controls the UI */ };
 api.authWithUsername = async (username, password, gender) => {
   const normalized = cleanUsername(username);
-  if (!/^[\p{L}\p{N}._-]{3,20}$/u.test(username.trim())) throw new Error('استخدم 3 إلى 20 حرفًا أو رقمًا أو نقطة أو شرطة في اسم المستخدم.');
+  if (!/^[\p{L}\p{N}._-]{3,20}$/u.test(username.trim())) {
+    throw new Error('استخدم 3 إلى 20 حرفًا أو رقمًا أو نقطة أو شرطة في اسم المستخدم.');
+  }
   const email = usernameEmail(username);
   let credential;
   let didCreateProfile = false;
   try {
     credential = await signInWithEmailAndPassword(auth, email, password);
   } catch (error) {
-    if (error.code !== 'auth/user-not-found' && error.code !== 'auth/invalid-credential') throw error;
+    if (error.code !== 'auth/user-not-found' && error.code !== 'auth/invalid-credential') {
+      throw error;
+    }
     const nameCheck = await getDoc(doc(db, 'usernames', normalized));
-    if (nameCheck.exists()) throw new Error('اسم المستخدم موجود بالفعل، وكلمة المرور غير صحيحة.');
+    if (nameCheck.exists()) {
+      throw new Error('اسم المستخدم موجود بالفعل، وكلمة المرور غير صحيحة.');
+    }
     credential = await createUserWithEmailAndPassword(auth, email, password);
     const uid = credential.user.uid;
     try {
-      await runTransaction(db, async tx => {
-        const usernameRef = doc(db, 'usernames', normalized);
-        const nameSnap = await tx.get(usernameRef);
-        if (nameSnap.exists() && nameSnap.data().uid !== uid) {
-          throw new Error('اسم المستخدم مستخدم بالفعل. اختر اسمًا آخر.');
-        }
-        tx.set(userRef(uid), {
-          uid,
-          username: username.trim(),
-          usernameLower: normalized,
-          gender,
-          role: 'student',
-          weeklyPoints: 0,
-          totalPoints: 0,
-          points: 0,
-          weekId: '',
-          dailyStreak: 0,
-          lastDailyDate: '',
-          duelsWon: 0,
-          joinedAt: new Date().toISOString(),
-          createdAt: serverTimestamp()
-        });
-        tx.set(usernameRef, {
-          uid,
-          username: username.trim(),
-          createdAt: serverTimestamp()
-        });
-      });
-      didCreateProfile = true;
-    } catch (e) {
-      await signOut(auth).catch(() => {});
-      throw e;
-    }
-  }
-  // Ensure profile exists for accounts created in a previous version.
-  const profileSnap = await getDoc(userRef(credential.user.uid));
-  if (!profileSnap.exists()) {
-    const uid = credential.user.uid;
-    await runTransaction(db, async tx => {
-      const usernameRef = doc(db, 'usernames', normalized);
-      const nameSnap = await tx.get(usernameRef);
-      if (nameSnap.exists() && nameSnap.data().uid !== uid) {
-        throw new Error('اسم المستخدم مستخدم بالفعل. اختر اسمًا آخر.');
-      }
-      tx.set(userRef(uid), {
+      await setDoc(userRef(uid), {
         uid,
         username: username.trim(),
         usernameLower: normalized,
@@ -117,18 +79,66 @@ api.authWithUsername = async (username, password, gender) => {
         joinedAt: new Date().toISOString(),
         createdAt: serverTimestamp()
       });
-      tx.set(usernameRef, {
+      await setDoc(doc(db, 'usernames', normalized), {
         uid,
         username: username.trim(),
         createdAt: serverTimestamp()
       });
+      didCreateProfile = true;
+    } catch (e) {
+      await signOut(auth).catch(() => {});
+      throw e;
+    }
+  }
+  // Ensure profile exists for accounts created in a previous version.
+  const profileSnap = await getDoc(userRef(credential.user.uid));
+  if (!profileSnap.exists()) {
+    const uid = credential.user.uid;
+    const nameCheck = await getDoc(doc(db, 'usernames', normalized));
+    if (nameCheck.exists() && nameCheck.data().uid !== uid) {
+      await signOut(auth).catch(() => {});
+      throw new Error('اسم المستخدم مستخدم بالفعل. اختر اسمًا آخر.');
+    }
+    await setDoc(userRef(uid), {
+      uid,
+      username: username.trim(),
+      usernameLower: normalized,
+      gender,
+      role: 'student',
+      weeklyPoints: 0,
+      totalPoints: 0,
+      points: 0,
+      weekId: '',
+      dailyStreak: 0,
+      lastDailyDate: '',
+      duelsWon: 0,
+      joinedAt: new Date().toISOString(),
+      createdAt: serverTimestamp()
+    });
+    await setDoc(doc(db, 'usernames', normalized), {
+      uid,
+      username: username.trim(),
+      createdAt: serverTimestamp()
     });
     didCreateProfile = true;
   }
   if (didCreateProfile) {
     await setDoc(doc(db, 'analyticsCounters', 'main'), { usersRegistered: increment(1), updatedAt: serverTimestamp() }, { merge: true }).catch(console.warn);
     const freshProfile = (await getDoc(userRef(credential.user.uid))).data();
-    window.onFirebaseUserChanged?.({ uid: credential.user.uid, username: freshProfile.username, gender: freshProfile.gender || gender, role: freshProfile.role || 'student', joinedAt: freshProfile.joinedAt || null, weeklyPoints: Number(freshProfile.weeklyPoints) || 0, totalPoints: Number(freshProfile.totalPoints ?? freshProfile.points) || 0, points: Number(freshProfile.totalPoints ?? freshProfile.points) || 0, weekId: freshProfile.weekId || '', dailyStreak: Number(freshProfile.dailyStreak) || 0, lastDailyDate: freshProfile.lastDailyDate || '', banned: freshProfile.banned === true });
+    window.onFirebaseUserChanged?.({
+      uid: credential.user.uid,
+      username: freshProfile.username,
+      gender: freshProfile.gender || gender,
+      role: freshProfile.role || 'student',
+      joinedAt: freshProfile.joinedAt || null,
+      weeklyPoints: Number(freshProfile.weeklyPoints) || 0,
+      totalPoints: Number(freshProfile.totalPoints ?? freshProfile.points) || 0,
+      points: Number(freshProfile.totalPoints ?? freshProfile.points) || 0,
+      weekId: freshProfile.weekId || '',
+      dailyStreak: Number(freshProfile.dailyStreak) || 0,
+      lastDailyDate: freshProfile.lastDailyDate || '',
+      banned: freshProfile.banned === true
+    });
   }
   if (analytics) logEvent(analytics, 'login', { method: 'username_password' });
 };
