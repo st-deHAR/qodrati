@@ -66,8 +66,6 @@
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       color: #07101f; border-color: transparent;
     }
-    .btn-warn { background: var(--warn); color: #0b1120; border-color: transparent; }
-
     main { max-width: 960px; width: 100%; margin: 24px auto 40px; padding: 0 16px; flex: 1; }
     .card {
       background: var(--bg-card); border: 1px solid var(--border);
@@ -84,6 +82,9 @@
     .invite-box {
       margin-top: 16px; padding: 14px; border-radius: 14px;
       background: var(--bg-soft); border: 1px dashed var(--accent);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .invite-row {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
     }
     .code-pill {
@@ -96,7 +97,6 @@
     }
     .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; background: var(--warn); }
     .dot.ready { background: var(--ok); }
-
     .arena-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
     .timer-box {
       display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px;
@@ -115,7 +115,6 @@
     .opt:hover:not(:disabled) { border-color: var(--accent); }
     .opt.ok { border-color: var(--ok); background: rgba(34,197,94,.16); color: #bbf7d0; }
     .opt.bad { border-color: var(--bad); background: rgba(239,68,68,.16); color: #fecaca; }
-
     .scoreboard { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 18px 0; }
     .player-box { background: var(--bg-soft); border: 1px solid var(--border); border-radius: 16px; padding: 18px; text-align: center; }
     .player-score { font-size: 38px; font-weight: 900; color: var(--accent); }
@@ -141,14 +140,13 @@
   </header>
 
   <main>
-    <!-- غرفة الانتظار والإنشاء (الكود والرابط ظاهران فورًا قبل البدء) -->
     <section id="lobbyView" class="card">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;">
         <div>
           <h2 style="font-size:22px;font-weight:900;">غرفة تحدي 1v1</h2>
           <p style="font-size:13px;color:var(--muted);">أنشئ غرفة أو ادخل بكود صديقك، وشارك الرابط قبل بدء الجولة.</p>
         </div>
-        <span id="syncModeBadge" class="code-pill" style="font-size:12px;">مزامنة فورية</span>
+        <span id="syncModeBadge" class="code-pill" style="font-size:12px;">جاري الاتصال...</span>
       </div>
 
       <div class="grid-2">
@@ -182,15 +180,23 @@
         </div>
       </div>
 
-      <!-- رابط وكود الغرفة الظاهران مباشرة -->
       <div class="invite-box">
-        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;flex:1;min-width:240px;">
-          <span class="code-pill" id="roomCodeText">QDR-0000</span>
-          <input id="inviteUrlInput" type="text" readonly style="flex:1;min-width:200px;direction:ltr;text-align:left;font-size:12px;" />
+        <div class="invite-row">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;flex:1;min-width:240px;">
+            <span class="code-pill" id="roomCodeText">QDR-0000</span>
+            <input id="inviteUrlInput" type="text" readonly style="flex:1;min-width:200px;direction:ltr;text-align:left;font-size:12px;" />
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn" type="button" onclick="copyInvite()"><i class="fa-solid fa-copy"></i> نسخ الرابط</button>
+            <button class="btn" type="button" onclick="createNewRoom()"><i class="fa-solid fa-rotate"></i> غرفة جديدة</button>
+          </div>
         </div>
-        <div style="display:flex;gap:8px;">
-          <button class="btn" type="button" onclick="copyInvite()"><i class="fa-solid fa-copy"></i> نسخ الرابط</button>
-          <button class="btn" type="button" onclick="createNewRoom()"><i class="fa-solid fa-rotate"></i> غرفة جديدة</button>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button class="btn" type="button" onclick="shareChallenge('whatsapp')"><i class="fa-brands fa-whatsapp"></i> واتساب</button>
+          <button class="btn" type="button" onclick="shareChallenge('telegram')"><i class="fa-brands fa-telegram"></i> تليجرام</button>
+          <button class="btn" type="button" onclick="shareChallenge('messenger')"><i class="fa-brands fa-facebook-messenger"></i> ماسنجر</button>
+          <button class="btn" type="button" onclick="shareChallenge('facebook')"><i class="fa-brands fa-facebook"></i> بوست فيسبوك</button>
+          <button class="btn" type="button" onclick="nativeShare()"><i class="fa-solid fa-share-nodes"></i> مشاركة سريعة</button>
         </div>
       </div>
 
@@ -212,7 +218,6 @@
       </div>
     </section>
 
-    <!-- ساحة المبارزة -->
     <section id="arenaView" class="card hidden">
       <div class="arena-head">
         <span class="code-pill" id="arenaCode">QDR-0000</span>
@@ -239,7 +244,6 @@
       <div class="opts" id="optionsBox"></div>
     </section>
 
-    <!-- شاشة النتيجة -->
     <section id="resultView" class="card hidden" style="text-align:center;">
       <h2 id="resultHeading" style="font-size:26px;font-weight:900;">انتهت المبارزة</h2>
       <p id="resultSub" style="color:var(--muted);margin-top:6px;"></p>
@@ -264,6 +268,7 @@
 
   <div id="toast" class="toast hidden"></div>
 
+  <script type="module" src="firebase.js"></script>
   <script>
     const BANK = [
       { q: "إذا كان 2س + 6 = 18، فما قيمة س؟", a: ["4", "5", "6", "7"], c: 2, cat: "quant" },
@@ -279,36 +284,33 @@
     ];
 
     const $ = (id) => document.getElementById(id);
-    const clientId = "P-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+    const fallbackUid = "P-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+    let myUid = fallbackUid;
+    let cloudMode = false;
+    let unsubscribeRoom = null;
+    let channel = null;
 
     let room = {
       code: "",
+      token: "",
       seed: 1000,
       cat: "all",
       count: 5,
       time: 20,
-      hostId: clientId,
+      hostUid: fallbackUid,
       players: {},
-      started: false
+      started: false,
+      status: "waiting"
     };
 
-    let match = {
-      questions: [],
-      index: 0,
-      score: 0,
-      timer: null,
-      left: 20,
-      locked: false
-    };
-
-    let channel = null;
+    let match = { questions: [], index: 0, score: 0, timer: null, left: 20, locked: false };
 
     function toast(msg) {
       const el = $("toast");
       el.textContent = msg;
       el.classList.remove("hidden");
       clearTimeout(toast._t);
-      toast._t = setTimeout(() => el.classList.add("hidden"), 2200);
+      toast._t = setTimeout(() => el.classList.add("hidden"), 2500);
     }
 
     function applyThemeFromStorage() {
@@ -337,24 +339,48 @@
       return list.slice(0, Math.min(count, list.length));
     }
 
-    function inviteUrl(code, seed, cat, count, time) {
+    function inviteUrl(code, token) {
       const u = new URL(window.location.href);
       u.search = "";
       u.searchParams.set("room", code);
-      u.searchParams.set("seed", seed);
-      u.searchParams.set("cat", cat);
-      u.searchParams.set("n", count);
-      u.searchParams.set("t", time);
+      if (token) u.searchParams.set("token", token);
       return u.toString();
     }
 
-    function storageKey(code) {
-      return "qodrati_1v1_room_" + code;
+    function challengeText() {
+      const url = $("inviteUrlInput").value;
+      const host = ($("myName").value || "بطل قُدراتي").trim();
+      const catMap = { all: "كمي + لفظي", quant: "كمي", verbal: "لفظي" };
+      return `⚔️ تحدي 1v1 في منصة قُدراتي!\n${host} يتحداك في ${room.count} أسئلة (${catMap[room.cat] || "شامل"}) — ${room.time} ثانية لكل سؤال.\nقد التحدي؟ ادخل من هنا:\n${url}`;
     }
 
-    function saveAndBroadcast(type = "state") {
+    function shareChallenge(platform) {
+      const url = $("inviteUrlInput").value;
+      const msg = encodeURIComponent(challengeText());
+      const encUrl = encodeURIComponent(url);
+      const links = {
+        whatsapp: `https://wa.me/?text=${msg}`,
+        telegram: `https://t.me/share/url?url=${encUrl}&text=${msg}`,
+        facebook: `https://www.facebook.com/sharer/sharer.php?u=${encUrl}&quote=${msg}`,
+        messenger: `https://www.facebook.com/dialog/send?link=${encUrl}&redirect_uri=${encUrl}`
+      };
+      if (links[platform]) window.open(links[platform], "_blank", "noopener,noreferrer");
+    }
+
+    async function nativeShare() {
+      const url = $("inviteUrlInput").value;
+      const text = challengeText();
+      if (navigator.share) {
+        try { await navigator.share({ title: "تحدي قُدراتي 1v1", text, url }); return; } catch (_) {}
+      }
+      copyInvite();
+    }
+
+    function storageKey(code) { return "qodrati_1v1_room_" + code; }
+
+    function saveLocalFallback() {
       try { localStorage.setItem(storageKey(room.code), JSON.stringify(room)); } catch (_) {}
-      if (channel) channel.postMessage({ type, room });
+      if (channel) channel.postMessage({ room });
     }
 
     function connectChannel(code) {
@@ -362,77 +388,122 @@
       if ("BroadcastChannel" in window) {
         channel = new BroadcastChannel("qodrati_1v1_" + code);
         channel.onmessage = (ev) => {
-          if (!ev.data || !ev.data.room) return;
-          room = ev.data.room;
-          renderLobbyStatus();
-          updateLiveScores();
-          if (room.started && $("arenaView").classList.contains("hidden") && $("resultView").classList.contains("hidden")) {
-            launchArena();
-          }
+          if (cloudMode || !ev.data?.room) return;
+          applyRemoteRoom(ev.data.room);
         };
       }
     }
 
-    function registerSelf() {
-      const name = ($("myName").value || "").trim() || "لاعب";
-      room.players[clientId] = {
-        name,
-        score: room.players[clientId]?.score || 0,
-        done: room.players[clientId]?.done || false,
-        ts: Date.now()
-      };
-      saveAndBroadcast("join");
+    function applyRemoteRoom(data) {
+      room = { ...room, ...data, players: data.players || {} };
       renderLobbyStatus();
+      updateLiveScores();
+      if (room.started && $("arenaView").classList.contains("hidden") && $("resultView").classList.contains("hidden")) {
+        launchArena();
+      }
+    }
+
+    function subscribeCloud(code) {
+      if (unsubscribeRoom) { unsubscribeRoom(); unsubscribeRoom = null; }
+      const api = window.firebaseAPI;
+      if (!api?.subscribeDuelRoom) return;
+      unsubscribeRoom = api.subscribeDuelRoom(
+        code,
+        (data) => applyRemoteRoom(data),
+        (err) => toast(err?.message || "تعذر متابعة الغرفة")
+      );
     }
 
     function renderLobbyStatus() {
-      $("roomCodeText").textContent = room.code;
-      $("inviteUrlInput").value = inviteUrl(room.code, room.seed, room.cat, room.count, room.time);
+      $("roomCodeText").textContent = room.code || "QDR-0000";
+      $("inviteUrlInput").value = inviteUrl(room.code, room.token || "");
+      $("syncModeBadge").textContent = cloudMode ? "سحابي (Firestore)" : "محلي فقط";
 
-      const oppEntry = Object.entries(room.players).find(([id]) => id !== clientId);
+      const entries = Object.entries(room.players || {});
+      const oppEntry = entries.find(([id]) => id !== myUid);
       const dot = $("oppDot");
       const txt = $("oppStatusText");
       if (oppEntry) {
         dot.classList.add("ready");
-        txt.textContent = `الخصم متصل: ${oppEntry[1].name} (جاهز للمبارزة)`;
+        txt.textContent = `الخصم متصل: ${oppEntry[1].name} (${entries.length}/2)`;
       } else {
         dot.classList.remove("ready");
-        txt.textContent = "في انتظار انضمام الخصم... انسخ الرابط وأرسله لصديقك";
+        txt.textContent = `في انتظار انضمام الخصم... (${entries.length}/2)`;
       }
     }
 
-    function createNewRoom() {
+    async function createNewRoom() {
+      const api = window.firebaseAPI;
+      if (cloudMode && api?.createDuelRoom) {
+        try {
+          const res = await api.createDuelRoom({
+            name: $("myName").value,
+            cat: $("catSelect").value,
+            count: $("countSelect").value,
+            time: $("timeSelect").value
+          });
+          myUid = res.uid;
+          room = res.room;
+          subscribeCloud(room.code);
+          renderLobbyStatus();
+          toast("تم إنشاء غرفة " + room.code);
+          return;
+        } catch (e) {
+          toast(e?.message || "تعذر إنشاء غرفة سحابية");
+        }
+      }
       const seed = Math.floor(100000 + Math.random() * 899999);
       room = {
         code: "QDR-" + String(seed).slice(-4),
+        token: Math.random().toString(36).slice(2, 10),
         seed,
         cat: $("catSelect").value,
         count: parseInt($("countSelect").value, 10),
         time: parseInt($("timeSelect").value, 10),
-        hostId: clientId,
-        players: {},
-        started: false
+        hostUid: myUid,
+        players: { [myUid]: { name: ($("myName").value || "لاعب").trim() || "لاعب", score: 0, done: false } },
+        started: false,
+        status: "waiting"
       };
       connectChannel(room.code);
-      registerSelf();
-      toast("تم إنشاء غرفة جديدة");
+      saveLocalFallback();
+      renderLobbyStatus();
     }
 
-    function joinRoomByInput() {
-      const code = ($("joinCodeInput").value || "").trim().toUpperCase();
-      if (!code) return toast("أدخل كود الغرفة أولاً");
-      const cached = localStorage.getItem(storageKey(code));
-      if (cached) {
-        room = JSON.parse(cached);
-      } else {
-        const digits = parseInt(code.replace(/\D/g, ""), 10) || 4821;
-        room = { ...room, code, seed: digits, started: false, players: {} };
+    async function joinRoomByInput(codeOverride, tokenOverride) {
+      const code = String(codeOverride ?? $("joinCodeInput").value ?? "").trim().toUpperCase();
+      if (!code) return toast("اكتب كود الغرفة أولاً");
+      const token = tokenOverride ?? "";
+
+      const api = window.firebaseAPI;
+      if (cloudMode && api?.joinDuelRoom) {
+        try {
+          const res = await api.joinDuelRoom({ code, token, name: $("myName").value });
+          myUid = res.uid;
+          room = res.room;
+          $("catSelect").value = room.cat || "all";
+          $("countSelect").value = String(room.count || 5);
+          $("timeSelect").value = String(room.time || 20);
+          subscribeCloud(room.code);
+          renderLobbyStatus();
+          toast("تم الدخول للغرفة " + code);
+          return;
+        } catch (e) {
+          toast(e?.message || "تعذر الدخول للغرفة");
+          return;
+        }
       }
-      $("catSelect").value = room.cat;
-      $("countSelect").value = String(room.count);
-      $("timeSelect").value = String(room.time);
-      connectChannel(room.code);
-      registerSelf();
+
+      const cached = localStorage.getItem(storageKey(code));
+      if (!cached) return toast("الغرفة غير موجودة على هذا الجهاز");
+      room = JSON.parse(cached);
+      if (Object.keys(room.players || {}).length >= 2 && !room.players[myUid]) {
+        return toast("الغرفة مكتملة (2/2)");
+      }
+      room.players[myUid] = { name: ($("myName").value || "لاعب").trim() || "لاعب", score: 0, done: false };
+      connectChannel(code);
+      saveLocalFallback();
+      renderLobbyStatus();
       toast("تم الانضمام للغرفة " + code);
     }
 
@@ -441,17 +512,25 @@
       navigator.clipboard?.writeText(val).then(() => toast("تم نسخ رابط الدعوة"), () => toast("انسخ الرابط من الحقل"));
     }
 
-    function startMatch() {
+    async function startMatch() {
       room.cat = $("catSelect").value;
       room.count = parseInt($("countSelect").value, 10);
       room.time = parseInt($("timeSelect").value, 10);
       room.started = true;
-      Object.keys(room.players).forEach((id) => {
+      room.status = "playing";
+      Object.keys(room.players || {}).forEach((id) => {
         room.players[id].score = 0;
         room.players[id].done = false;
       });
-      registerSelf();
-      saveAndBroadcast("start");
+
+      if (cloudMode && window.firebaseAPI?.updateDuelRoomSettings) {
+        await window.firebaseAPI.updateDuelRoomSettings(room.code, {
+          cat: room.cat, count: room.count, time: room.time,
+          started: true, status: "playing", players: room.players
+        });
+      } else {
+        saveLocalFallback();
+      }
       launchArena();
     }
 
@@ -468,10 +547,9 @@
     }
 
     function updateLiveScores() {
-      const me = room.players[clientId] || { name: $("myName").value || "أنت", score: 0 };
-      const oppEntry = Object.entries(room.players).find(([id]) => id !== clientId);
+      const me = room.players?.[myUid] || { name: $("myName").value || "أنت", score: 0 };
+      const oppEntry = Object.entries(room.players || {}).find(([id]) => id !== myUid);
       const opp = oppEntry ? oppEntry[1] : { name: "الخصم (بانتظار الدخول)", score: 0 };
-
       $("liveMyName").textContent = me.name;
       $("liveMyScore").textContent = me.score;
       $("liveOppName").textContent = opp.name;
@@ -515,14 +593,24 @@
       $("timerBox").classList.toggle("danger", match.left <= 5);
     }
 
+    function syncPlayerScore(done = false) {
+      if (!room.players[myUid]) room.players[myUid] = { name: $("myName").value || "لاعب", score: 0, done: false };
+      room.players[myUid].score = match.score;
+      room.players[myUid].done = done;
+      if (cloudMode && window.firebaseAPI?.updateDuelPlayerState) {
+        window.firebaseAPI.updateDuelPlayerState(room.code, myUid, { score: match.score, done }).catch(() => {});
+      } else {
+        saveLocalFallback();
+      }
+    }
+
     function choose(idx, btn) {
       if (match.locked) return;
       clearInterval(match.timer);
       const q = match.questions[match.index];
       if (idx === q.c) {
         match.score += 1;
-        room.players[clientId].score = match.score;
-        saveAndBroadcast("score");
+        syncPlayerScore(false);
         updateLiveScores();
       }
       reveal(q.c, btn);
@@ -536,23 +624,18 @@
         if (i === correctIdx) o.classList.add("ok");
       });
       if (btn && opts.indexOf(btn) !== correctIdx) btn.classList.add("bad");
-      setTimeout(() => {
-        match.index += 1;
-        renderQuestion();
-      }, 900);
+      setTimeout(() => { match.index += 1; renderQuestion(); }, 900);
     }
 
     function finishMatch() {
       clearInterval(match.timer);
-      room.players[clientId].score = match.score;
-      room.players[clientId].done = true;
-      saveAndBroadcast("finish");
+      syncPlayerScore(true);
 
       $("arenaView").classList.add("hidden");
       $("resultView").classList.remove("hidden");
 
-      const me = room.players[clientId];
-      const oppEntry = Object.entries(room.players).find(([id]) => id !== clientId);
+      const me = room.players?.[myUid] || { name: "أنت", score: match.score };
+      const oppEntry = Object.entries(room.players || {}).find(([id]) => id !== myUid);
       const opp = oppEntry ? oppEntry[1] : null;
 
       $("resMyName").textContent = me.name;
@@ -575,57 +658,45 @@
       }
     }
 
-    function rematch() {
+    async function rematch() {
       room.seed = Math.floor(100000 + Math.random() * 899999);
-      startMatch();
+      await startMatch();
     }
 
-    function backToLobby() {
+    async function backToLobby() {
       clearInterval(match.timer);
       room.started = false;
-      saveAndBroadcast("lobby");
+      room.status = "waiting";
+      if (cloudMode && window.firebaseAPI?.updateDuelRoomSettings) {
+        await window.firebaseAPI.updateDuelRoomSettings(room.code, { started: false, status: "waiting" });
+      } else {
+        saveLocalFallback();
+      }
       $("resultView").classList.add("hidden");
       $("arenaView").classList.add("hidden");
       $("lobbyView").classList.remove("hidden");
       renderLobbyStatus();
     }
 
-    // تهيئة الغرفة من الرابط أو إنشاء غرفة جاهزة فورًا
-    (function init() {
+    (async function init() {
       applyThemeFromStorage();
+      try {
+        await window.firebaseReady;
+        cloudMode = !!(window.firebaseAPI?.createDuelRoom && window.firebaseAPI?.joinDuelRoom);
+      } catch (_) {
+        cloudMode = false;
+      }
+      renderLobbyStatus();
+
       const p = new URLSearchParams(window.location.search);
       const paramRoom = p.get("room");
+      const paramToken = p.get("token") || "";
       if (paramRoom) {
-        const cached = localStorage.getItem(storageKey(paramRoom));
-        room = cached ? JSON.parse(cached) : {
-          code: paramRoom,
-          seed: parseInt(p.get("seed") || "4821", 10),
-          cat: p.get("cat") || "all",
-          count: parseInt(p.get("n") || "5", 10),
-          time: parseInt(p.get("t") || "20", 10),
-          hostId: clientId,
-          players: {},
-          started: false
-        };
-        $("catSelect").value = room.cat;
-        $("countSelect").value = String(room.count);
-        $("timeSelect").value = String(room.time);
-        connectChannel(room.code);
-        registerSelf();
+        await joinRoomByInput(paramRoom, paramToken);
       } else {
-        createNewRoom();
+        await createNewRoom();
       }
-      window.addEventListener("storage", (e) => {
-        if (e.key === storageKey(room.code) && e.newValue) {
-          room = JSON.parse(e.newValue);
-          renderLobbyStatus();
-          updateLiveScores();
-        }
-      });
     })();
   </script>
-
-<script type="module" src="firebase.js"></script>
-  
 </body>
 </html>
