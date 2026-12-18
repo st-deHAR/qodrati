@@ -268,7 +268,7 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script type="module" src="firebase.js"></script>
+  <script type="module" src="firebase.js?v=duel1"></script>
   <script>
     const BANK = [
       { q: "إذا كان 2س + 6 = 18، فما قيمة س؟", a: ["4", "5", "6", "7"], c: 2, cat: "quant" },
@@ -319,6 +319,29 @@
       $("newRoomBtn").disabled = flag;
       $("joinRoomBtn").disabled = flag;
       $("startMatchBtn").disabled = flag;
+    }
+
+    function hasDuelCloudAPI(api) {
+      return Boolean(
+        api &&
+        typeof api.createDuelRoom === "function" &&
+        typeof api.joinDuelRoom === "function" &&
+        typeof api.subscribeDuelRoom === "function" &&
+        typeof api.updateDuelRoomSettings === "function" &&
+        typeof api.updateDuelPlayerState === "function"
+      );
+    }
+
+    async function waitForFirebaseAPI(timeoutMs = 8000) {
+      const start = Date.now();
+      while (Date.now() - start < timeoutMs) {
+        if (window.firebaseReady) {
+          try { await window.firebaseReady; } catch (_) {}
+        }
+        if (hasDuelCloudAPI(window.firebaseAPI)) return window.firebaseAPI;
+        await new Promise((r) => setTimeout(r, 120));
+      }
+      return window.firebaseAPI || null;
     }
 
     function applyThemeFromStorage() {
@@ -448,11 +471,15 @@
       if (busy) return;
       setBusy(true);
       try {
-        const api = window.firebaseAPI;
-        if (!cloudMode || !api?.createDuelRoom) {
+        const api = await waitForFirebaseAPI();
+        if (!hasDuelCloudAPI(api)) {
+          cloudMode = false;
+          renderLobbyStatus();
           toast("السحابة غير متاحة حاليًا. راجع اتصال Firebase.");
           return;
         }
+        await api.ensureDuelAuth?.();
+        cloudMode = true;
         const res = await api.createDuelRoom({
           name: $("myName").value,
           cat: $("catSelect").value,
@@ -465,6 +492,7 @@
         renderLobbyStatus();
         toast("تم إنشاء غرفة " + room.code);
       } catch (e) {
+        console.error("createNewRoom error:", e);
         toast("تعذر إنشاء الغرفة: " + (e?.code || e?.message || ""));
       } finally {
         setBusy(false);
@@ -479,11 +507,15 @@
 
       setBusy(true);
       try {
-        const api = window.firebaseAPI;
-        if (!cloudMode || !api?.joinDuelRoom) {
+        const api = await waitForFirebaseAPI();
+        if (!hasDuelCloudAPI(api)) {
+          cloudMode = false;
+          renderLobbyStatus();
           toast("السحابة غير متاحة حاليًا. راجع اتصال Firebase.");
           return;
         }
+        await api.ensureDuelAuth?.();
+        cloudMode = true;
         const res = await api.joinDuelRoom({ code, token, name: $("myName").value });
         myUid = res.uid;
         room = res.room;
@@ -494,6 +526,7 @@
         renderLobbyStatus();
         toast("تم الدخول للغرفة " + code);
       } catch (e) {
+        console.error("joinRoomByInput error:", e);
         toast(e?.message || e?.code || "تعذر الدخول للغرفة");
         if (keepLobbyOnFail) {
           room.code = code;
@@ -690,12 +723,19 @@
 
     (async function init() {
       applyThemeFromStorage();
+      renderLobbyStatus();
+
       try {
-        await window.firebaseReady;
-        await window.firebaseAPI?.ensureDuelAuth?.();
-        cloudMode = !!(window.firebaseAPI?.createDuelRoom && window.firebaseAPI?.joinDuelRoom);
+        const api = await waitForFirebaseAPI();
+        if (hasDuelCloudAPI(api)) {
+          await api.ensureDuelAuth?.();
+          cloudMode = true;
+        } else {
+          cloudMode = false;
+        }
       } catch (e) {
         cloudMode = false;
+        console.error("1v1 init cloud error:", e);
         toast("تعذر الاتصال بالسحابة: " + (e?.code || e?.message || ""));
       }
       renderLobbyStatus();
@@ -706,7 +746,7 @@
       if (paramRoom) {
         $("joinCodeInput").value = paramRoom.toUpperCase();
         await joinRoomByInput(paramRoom, paramToken, { keepLobbyOnFail: true });
-      } else {
+      } else if (cloudMode) {
         await createNewRoom();
       }
     })();
