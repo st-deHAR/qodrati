@@ -497,3 +497,113 @@ onAuthStateChanged(auth, async user => {
 });
 window.firebaseAPI = api;
 window.firebaseReady = Promise.resolve(api);
+
+// --- غرف 1v1 الحقيقية عبر Firestore ---
+const duelRoomRef = code => doc(db, 'duelRooms', String(code).trim().toUpperCase());
+
+function makeInviteToken() {
+  return Math.random().toString(36).slice(2, 8) + Math.random().toString(36).slice(2, 8);
+}
+
+function makeRoomCode() {
+  return 'QDR-' + Math.floor(1000 + Math.random() * 9000);
+}
+
+api.ensureDuelAuth = async () => {
+  if (auth.currentUser) return auth.currentUser;
+  const cred = await signInAnonymously(auth);
+  return cred.user;
+};
+
+api.createDuelRoom = async ({ name, cat, count, time }) => {
+  const user = await api.ensureDuelAuth();
+  const code = makeRoomCode();
+  const token = makeInviteToken();
+  const playerName = (name || 'لاعب').trim() || 'لاعب';
+
+  const roomData = {
+    code,
+    token,
+    status: 'waiting', // waiting | playing | finished
+    started: false,
+    seed: Math.floor(100000 + Math.random() * 899999),
+    cat: cat || 'all',
+    count: Number(count) || 5,
+    time: Number(time) || 20,
+    hostUid: user.uid,
+    hostName: playerName,
+    players: {
+      [user.uid]: { name: playerName, score: 0, done: false, joinedAt: Date.now() }
+    },
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp()
+  };
+
+  await setDoc(duelRoomRef(code), roomData);
+  return { uid: user.uid, room: roomData };
+};
+
+api.joinDuelRoom = async ({ code, token, name }) => {
+  const user = await api.ensureDuelAuth();
+  const cleanCode = String(code || '').trim().toUpperCase();
+  if (!cleanCode) throw new Error('اكتب كود الغرفة أولاً.');
+  const playerName = (name || 'لاعب').trim() || 'لاعب';
+
+  const joinedRoom = await runTransaction(db, async tx => {
+    const ref = duelRoomRef(cleanCode);
+    const snap = await tx.get(ref);
+    if (!snap.exists()) throw new Error('الغرفة غير موجودة أو انتهت.');
+
+    const data = snap.data();
+    const players = { ...(data.players || {}) };
+    const alreadyIn = !!players[user.uid];
+
+    // لو دخل عبر رابط لازم التوكن يطابق؛ ولو بالكود اليدوي نسمح فقط لو الغرفة مفتوحة وبها مكان واحد
+    if (token && data.token && token !== data.token) {
+      throw new Error('رابط الدعوة غير صالح.');
+    }
+    if (!alreadyIn) {
+      if (data.started || data.status !== 'waiting') {
+        throw new Error('المبارزة بدأت بالفعل أو انتهت.');
+      }
+      if (Object.keys(players).length >= 2) {
+        throw new Error('الغرفة مكتملة (2/2) ولا يمكن دخول لاعبين إضافيين.');
+      }
+    }
+
+    players[user.uid] = {
+      name: playerName,
+      score: players[user.uid]?.score || 0,
+      done: players[user.uid]?.done || false,
+      joinedAt: players[user.uid]?.joinedAt || Date.now()
+    };
+
+    tx.update(ref, { players, updatedAt: serverTimestamp() });
+    return { ...data, players };
+  });
+
+  return { uid: user.uid, room: joinedRoom };
+};
+
+api.subscribeDuelRoom = (code, onUpdate, onError) => {
+  return onSnapshot(
+    duelRoomRef(code),
+    snap => {
+      if (!snap.exists()) return onError?.(new Error('تم إغلاق الغرفة.'));
+      onUpdate(snap.data());
+    },
+    err => onError?.(err)
+  );
+};
+
+api.updateDuelRoomSettings = async (code, patch) => {
+  await updateDoc(duelRoomRef(code), { ...patch, updatedAt: serverTimestamp() });
+};
+
+api.updateDuelPlayerState = async (code, uid, patch) => {
+  await updateDoc(duelRoomRef(code), {
+    [`players.${uid}.score`]: Number(patch.score) || 0,
+    [`players.${uid}.done`]: !!patch.done,
+    updatedAt: serverTimestamp()
+  });
+};
