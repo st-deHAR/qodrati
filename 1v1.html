@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>قدراتي | ساحة تحدي 1v1</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1c2842;
+      --border: #2a3a5e;
+      --primary: #38bdf8;
+      --primary-2: #818cf8;
+      --accent: #22c55e;
+      --danger: #ef4444;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 40px;
+    }
+    .container { width: 100%; max-width: 720px; }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      padding: 12px 16px;
+      background: rgba(19, 28, 49, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      backdrop-filter: blur(8px);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+    .brand-logo {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      display: grid; place-items: center;
+      font-weight: 800; font-size: 22px; color: #0b1120;
+      box-shadow: 0 4px 16px rgba(56, 189, 248, 0.35);
+    }
+    .brand-title { font-size: 18px; font-weight: 800; line-height: 1.2; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+    .btn-back {
+      text-decoration: none; color: var(--text);
+      background: var(--surface-2); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 700;
+      transition: 0.2s;
+    }
+    .btn-back:hover { border-color: var(--primary); color: var(--primary); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+    }
+    .hidden { display: none !important; }
+    h1 { font-size: 24px; font-weight: 800; margin-bottom: 8px; }
+    p.lead { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    @media (max-width: 520px) { .grid-2 { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    input, select {
+      width: 100%; padding: 11px 14px; border-radius: 12px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text); font-size: 14px; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--primary); }
+    .btn {
+      width: 100%; padding: 13px 18px; border-radius: 12px; border: none;
+      font-size: 15px; font-weight: 800; cursor: pointer; transition: 0.2s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #0b1120;
+    }
+    .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-secondary {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--primary); }
+    .divider {
+      display: flex; align-items: center; gap: 12px; margin: 20px 0;
+      color: var(--muted); font-size: 13px;
+    }
+    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .share-box {
+      display: flex; gap: 8px; margin-top: 14px; align-items: center;
+      background: var(--surface-2); border: 1px dashed var(--primary);
+      padding: 10px 12px; border-radius: 12px;
+    }
+    .share-box code { flex: 1; font-size: 13px; color: var(--primary); direction: ltr; text-align: left; overflow-x: auto; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    .pill {
+      background: var(--surface-2); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 700;
+    }
+    .pill.timer { border-color: var(--primary); color: var(--primary); }
+    .question-text { font-size: 20px; font-weight: 700; margin-bottom: 18px; line-height: 1.6; }
+    .options { display: grid; gap: 10px; }
+    .option-btn {
+      width: 100%; text-align: right; padding: 14px 16px; border-radius: 12px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text); font-size: 15px; font-weight: 600; cursor: pointer; transition: 0.15s;
+    }
+    .option-btn:hover:not(:disabled) { border-color: var(--primary); background: #223254; }
+    .option-btn.correct { border-color: var(--accent); background: rgba(34, 197, 94, 0.18); color: #86efac; }
+    .option-btn.wrong { border-color: var(--danger); background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .scores {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0;
+    }
+    .score-card {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px; text-align: center;
+    }
+    .score-num { font-size: 36px; font-weight: 800; color: var(--primary); }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: var(--primary); color: #0b1120; padding: 10px 20px;
+      border-radius: 999px; font-weight: 800; font-size: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); z-index: 999;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a class="brand" href="index.html">
+        <div class="brand-logo" aria-hidden="true">Q</div>
+        <div>
+          <div class="brand-title">قدراتي | 1v1</div>
+          <div class="brand-sub">ساحة التحدي المباشر</div>
+        </div>
+      </a>
+      <a href="index.html" class="btn-back">العودة للرئيسية</a>
+    </header>
+
+    <!-- شاشة الإعداد والانضمام -->
+    <section id="view-lobby" class="card">
+      <h1>تحدي 1v1 مع صديقك</h1>
+      <p class="lead">اختر القسم وعدد الأسئلة ثم ابدأ التحدي فورًا، أو أنشئ رابط دعوة بنفس الأسئلة.</p>
+
+      <div class="grid-2">
+        <div>
+          <label for="playerName">اسمك</label>
+          <input id="playerName" type="text" placeholder="مثال: أحمد" maxlength="20" />
+        </div>
+        <div>
+          <label for="category">القسم</label>
+          <select id="category">
+            <option value="all">الكل (كمي + لفظي)</option>
+            <option value="quant">كمي</option>
+            <option value="verbal">لفظي</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="questionCount">عدد الأسئلة</label>
+          <select id="questionCount">
+            <option value="5" selected>5 أسئلة</option>
+            <option value="8">8 أسئلة</option>
+            <option value="10">10 أسئلة</option>
+          </select>
+        </div>
+        <div>
+          <label for="timePerQ">الوقت لكل سؤال (ثانية)</label>
+          <select id="timePerQ">
+            <option value="15">15 ثانية</option>
+            <option value="20" selected>20 ثانية</option>
+            <option value="30">30 ثانية</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" onclick="createAndStart()">ابدأ التحدي وأنشئ رابط دعوة</button>
+
+      <div id="shareContainer" class="share-box hidden">
+        <code id="shareLink"></code>
+        <button class="btn btn-secondary" style="width:auto;padding:8px 12px;font-size:13px;" onclick="copyShareLink()">نسخ</button>
+      </div>
+
+      <div class="divider">أو الانضمام بكود تحدٍ</div>
+
+      <div style="display:flex;gap:10px;">
+        <input id="joinCode" type="text" placeholder="أدخل كود التحدي (مثال: QDR-4821)" style="direction:ltr;text-align:center;" />
+        <button class="btn btn-secondary" style="width:auto;white-space:nowrap;" onclick="joinByCode()">دخول</button>
+      </div>
+    </section>
+
+    <!-- شاشة اللعب -->
+    <section id="view-game" class="card hidden">
+      <div class="topbar">
+        <span class="pill" id="roomBadge">كود: ---</span>
+        <span class="pill" id="progressBadge">سؤال 1 / 5</span>
+        <span class="pill timer" id="timerBadge">20 ث</span>
+      </div>
+      <div id="questionText" class="question-text"></div>
+      <div id="optionsList" class="options"></div>
+    </section>
+
+    <!-- شاشة النتيجة -->
+    <section id="view-result" class="card hidden" style="text-align:center;">
+      <h1 id="resultTitle">انتهى التحدي!</h1>
+      <p class="lead" id="resultSubtitle"></p>
+
+      <div class="scores">
+        <div class="score-card">
+          <div style="color:var(--muted);font-size:13px;" id="myNameLabel">أنت</div>
+          <div class="score-num" id="myScoreLabel">0</div>
+        </div>
+        <div class="score-card">
+          <div style="color:var(--muted);font-size:13px;">الخصم (تحدي الرابط)</div>
+          <div class="score-num" id="oppScoreLabel">-</div>
+        </div>
+      </div>
+
+      <div class="share-box" style="margin-bottom:16px;">
+        <code id="resultShareLink"></code>
+        <button class="btn btn-secondary" style="width:auto;padding:8px 12px;font-size:13px;" onclick="copyResultLink()">نسخ رابط التحدي</button>
+      </div>
+
+      <div class="grid-2">
+        <button class="btn btn-primary" onclick="restartSame()">إعادة التحدي</button>
+        <button class="btn btn-secondary" onclick="backToLobby()">تحدي جديد</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    // بنك أسئلة احتياطي يعمل فورًا حتى لو لم يُرفع questions.json
+    const FALLBACK_QUESTIONS = [
+      { q: "إذا كان 3س + 5 = 20، فما قيمة س؟", a: ["3", "4", "5", "6"], c: 2, cat: "quant" },
+      { q: "متوسط الأعداد (10، 20، 30، 40) يساوي:", a: ["20", "25", "30", "35"], c: 1, cat: "quant" },
+      { q: "نسبة 25% من العدد 200 هي:", a: ["25", "40", "50", "75"], c: 2, cat: "quant" },
+      { q: "محيط مربع طول ضلعه 7 سم يساوي:", a: ["14 سم", "21 سم", "28 سم", "49 سم"], c: 2, cat: "quant" },
+      { q: "العدد التالي في المتتابعة: 2، 6، 12، 20، ...", a: ["28", "30", "32", "36"], c: 1, cat: "quant" },
+      { q: "العلاقة في (نحلة : عسل) تشبه العلاقة في:", a: ["بقرة : حليب", "شجرة : غابة", "قلم : كتاب", "بحر : سمك"], c: 0, cat: "verbal" },
+      { q: "مضاد كلمة (الإيجاز) هو:", a: ["الاختصار", "الإسهاب", "الوضوح", "التنظيم"], c: 1, cat: "verbal" },
+      { q: "أكمل الجملة: النجاح لا يأتي بالصدفة بل بالعمل ...... والتخطيط السليم.", a: ["المستمر", "البسيط", "المتقطع", "السريع"], c: 0, cat: "verbal" },
+      { q: "العلاقة في (طبيب : مشرط) تشبه العلاقة في:", a: ["نجار : منشار", "مدرس : طالب", "سماء : مطر", "باب : خشب"], c: 0, cat: "verbal" },
+      { q: "معنى كلمة (استنباط) هو:", a: ["إخفاء", "استخراج", "تأجيل", "إنكار"], c: 1, cat: "verbal" }
+    ];
+
+    let allQuestions = [...FALLBACK_QUESTIONS];
+    let gameState = {
+      code: "",
+      seed: 0,
+      cat: "all",
+      count: 5,
+      timePerQ: 20,
+      questions: [],
+      index: 0,
+      score: 0,
+      oppScore: null,
+      timerId: null,
+      remaining: 20,
+      locked: false
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 2200);
+    }
+
+    // مولد عشوائي ثابت بنفس الـ seed ليحصل الطرفان على نفس الأسئلة بنفس الترتيب
+    function mulberry32(a) {
+      return function () {
+        let t = (a += 0x6d2b79f5);
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function pickQuestions(cat, count, seed) {
+      const pool = cat === "all" ? [...allQuestions] : allQuestions.filter((x) => x.cat === cat);
+      const list = pool.length ? pool : [...allQuestions];
+      const rng = mulberry32(seed);
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [list[i], list[j]] = [list[j], list[i]];
+      }
+      return list.slice(0, Math.min(count, list.length));
+    }
+
+    function buildShareUrl(includeScore = false) {
+      const url = new URL(window.location.href);
+      url.search = "";
+      url.searchParams.set("challenge", gameState.code);
+      url.searchParams.set("seed", String(gameState.seed));
+      url.searchParams.set("cat", gameState.cat);
+      url.searchParams.set("n", String(gameState.count));
+      url.searchParams.set("t", String(gameState.timePerQ));
+      if (includeScore) url.searchParams.set("opp", String(gameState.score));
+      return url.toString();
+    }
+
+    function createAndStart() {
+      const seed = Math.floor(100000 + Math.random() * 899999);
+      const code = "QDR-" + String(seed).slice(-4);
+      gameState.code = code;
+      gameState.seed = seed;
+      gameState.cat = $("category").value;
+      gameState.count = parseInt($("questionCount").value, 10);
+      gameState.timePerQ = parseInt($("timePerQ").value, 10);
+      gameState.oppScore = null;
+
+      $("shareLink").textContent = buildShareUrl(false);
+      $("shareContainer").classList.remove("hidden");
+      startGame();
+    }
+
+    function joinByCode() {
+      const raw = $("joinCode").value.trim().toUpperCase();
+      if (!raw) return showToast("أدخل كود التحدي أولاً");
+      const digits = raw.replace(/\D/g, "");
+      const seed = digits ? parseInt(digits, 10) : 1234;
+      gameState.code = raw;
+      gameState.seed = seed;
+      gameState.cat = $("category").value;
+      gameState.count = parseInt($("questionCount").value, 10);
+      gameState.timePerQ = parseInt($("timePerQ").value, 10);
+      startGame();
+    }
+
+    function startGame() {
+      gameState.questions = pickQuestions(gameState.cat, gameState.count, gameState.seed);
+      gameState.index = 0;
+      gameState.score = 0;
+      $("view-lobby").classList.add("hidden");
+      $("view-result").classList.add("hidden");
+      $("view-game").classList.remove("hidden");
+      $("roomBadge").textContent = "كود: " + gameState.code;
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      clearInterval(gameState.timerId);
+      gameState.locked = false;
+      const item = gameState.questions[gameState.index];
+      if (!item) return finishGame();
+
+      $("progressBadge").textContent = `سؤال ${gameState.index + 1} / ${gameState.questions.length}`;
+      $("questionText").textContent = item.q;
+      const list = $("optionsList");
+      list.innerHTML = "";
+      item.a.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = opt;
+        btn.onclick = () => answer(idx, btn);
+        list.appendChild(btn);
+      });
+
+      gameState.remaining = gameState.timePerQ;
+      $("timerBadge").textContent = `${gameState.remaining} ث`;
+      gameState.timerId = setInterval(() => {
+        gameState.remaining -= 1;
+        $("timerBadge").textContent = `${gameState.remaining} ث`;
+        if (gameState.remaining <= 0) {
+          clearInterval(gameState.timerId);
+          lockAndReveal(item.c, null);
+        }
+      }, 1000);
+    }
+
+    function answer(idx, btn) {
+      if (gameState.locked) return;
+      clearInterval(gameState.timerId);
+      const item = gameState.questions[gameState.index];
+      if (idx === item.c) gameState.score += 1;
+      lockAndReveal(item.c, btn);
+    }
+
+    function lockAndReveal(correctIdx, clickedBtn) {
+      gameState.locked = true;
+      const buttons = [...$("optionsList").querySelectorAll(".option-btn")];
+      buttons.forEach((b, i) => {
+        b.disabled = true;
+        if (i === correctIdx) b.classList.add("correct");
+      });
+      if (clickedBtn && buttons.indexOf(clickedBtn) !== correctIdx) {
+        clickedBtn.classList.add("wrong");
+      }
+      setTimeout(() => {
+        gameState.index += 1;
+        renderQuestion();
+      }, 850);
+    }
+
+    function finishGame() {
+      clearInterval(gameState.timerId);
+      $("view-game").classList.add("hidden");
+      $("view-result").classList.remove("hidden");
+
+      const myName = $("playerName").value.trim() || "أنت";
+      $("myNameLabel").textContent = myName;
+      $("myScoreLabel").textContent = `${gameState.score} / ${gameState.questions.length}`;
+      $("resultShareLink").textContent = buildShareUrl(true);
+
+      if (gameState.oppScore !== null) {
+        $("oppScoreLabel").textContent = `${gameState.oppScore} / ${gameState.questions.length}`;
+        if (gameState.score > gameState.oppScore) {
+          $("resultTitle").textContent = "مبروك! فزت في التحدي";
+          $("resultSubtitle").textContent = "أداء ممتاز! أرسل الرابط لصديقك لجولة إعادة.";
+        } else if (gameState.score < gameState.oppScore) {
+          $("resultTitle").textContent = "حظ أوفر! فاز الخصم هذه المرة";
+          $("resultSubtitle").textContent = "يمكنك إعادة التحدي ومحاولة كسر النتيجة.";
+        } else {
+          $("resultTitle").textContent = "تعادل رائع!";
+          $("resultSubtitle").textContent = "النتيجة متساوية، جرّب جولة جديدة لحسم الفوز.";
+        }
+      } else {
+        $("oppScoreLabel").textContent = "بانتظار الخصم";
+        $("resultTitle").textContent = "أنهيت جولتك!";
+        $("resultSubtitle").textContent = "انسخ رابط التحدي بالأسفل وأرسله لصديقك ليلعب نفس الأسئلة.";
+      }
+    }
+
+    function copyText(text) {
+      navigator.clipboard.writeText(text).then(
+        () => showToast("تم نسخ الرابط"),
+        () => showToast("تعذر النسخ، انسخه يدويًا")
+      );
+    }
+    function copyShareLink() { copyText($("shareLink").textContent); }
+    function copyResultLink() { copyText($("resultShareLink").textContent); }
+    function restartSame() { startGame(); }
+    function backToLobby() {
+      $("view-result").classList.add("hidden");
+      $("view-lobby").classList.remove("hidden");
+    }
+
+    // قراءة رابط التحدي تلقائيًا عند فتح الصفحة
+    (function initFromUrl() {
+      const p = new URLSearchParams(window.location.search);
+      const ch = p.get("challenge");
+      if (ch) {
+        gameState.code = ch;
+        gameState.seed = parseInt(p.get("seed") || "123456", 10);
+        gameState.cat = p.get("cat") || "all";
+        gameState.count = parseInt(p.get("n") || "5", 10);
+        gameState.timePerQ = parseInt(p.get("t") || "20", 10);
+        const opp = p.get("opp");
+        if (opp !== null) gameState.oppScore = parseInt(opp, 10);
+        $("joinCode").value = ch;
+        $("category").value = gameState.cat;
+        $("questionCount").value = String(gameState.count);
+        $("timePerQ").value = String(gameState.timePerQ);
+      }
+    })();
+  </script>
+</body>
+</html>
