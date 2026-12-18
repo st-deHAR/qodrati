@@ -20,7 +20,6 @@ try { if (await isSupported()) analytics = getAnalytics(app); } catch (e) { cons
 let unsubscribers = [];
 let syncReady = false;
 let questionsReady = false, foldersReady = false;
-// بصمة كل مستند محفوظ في السحابة (id -> signature)؛ نستخدمها لكتابة العناصر المتغيّرة فقط.
 let cloudQuestionSigs = new Map(), cloudFolderSigs = new Map();
 const COMMUNITY_PAGE_SIZE = 20;
 let communityLimit = COMMUNITY_PAGE_SIZE;
@@ -90,7 +89,6 @@ api.authWithUsername = async (username, password, gender) => {
       throw e;
     }
   }
-  // Ensure profile exists for accounts created in a previous version.
   const profileSnap = await getDoc(userRef(credential.user.uid));
   if (!profileSnap.exists()) {
     const uid = credential.user.uid;
@@ -160,10 +158,8 @@ api.stopSync = () => {
 api.persistState = data => {
   if (!currentUid || !syncReady) return Promise.reject(new Error('بيانات الحساب لم تكتمل مزامنتها بعد. انتظر لحظات ثم حاول مرة أخرى.'));
   const uid = currentUid;
-  // فشل عملية سابقة لا يجب أن يوقف كل عمليات الحفظ اللاحقة.
   const operation = syncQueue.catch(() => {}).then(async () => {
     if (uid !== currentUid || !syncReady) throw new Error('تغير الحساب قبل اكتمال الحفظ. أعد المحاولة.');
-    // نكتب فقط المستندات الجديدة أو المتغيّرة، ونحذف المستندات التي اختفت من الحالة الحالية.
     const syncCollection = async (collectionName, items, sigMap) => {
       const previous = new Map(sigMap);
       const next = new Map();
@@ -171,8 +167,7 @@ api.persistState = data => {
         const id = String(item.id);
         const sig = docSignature(item);
         next.set(id, sig);
-        if (previous.get(id) === sig) continue; // لم يتغيّر، لا حاجة للكتابة
-        // كل عنصر في مستند مستقل لتجنب حدّ Firestore البالغ 1MiB للمستند الواحد.
+        if (previous.get(id) === sig) continue;
         await setDoc(doc(db, 'users', uid, collectionName, id), { ...item, updatedAt: serverTimestamp() });
         sigMap.set(id, sig);
       }
@@ -186,8 +181,6 @@ api.persistState = data => {
   syncQueue = operation;
   return operation;
 };
-// Free-tier mode: images are compressed and stored as data URLs inside Firestore documents.
-// Keep each image small to stay well below Firestore's 1 MiB document limit.
 api.compressImageDataUrl = async (source, maxChars = 360000) => {
   const img = new Image();
   img.src = source;
@@ -205,7 +198,6 @@ api.compressImageDataUrl = async (source, maxChars = 360000) => {
   let result = canvas.toDataURL('image/jpeg', quality);
   while (result.length > maxChars && quality > 0.35) { quality -= 0.1; result = canvas.toDataURL('image/jpeg', quality); }
   while (result.length > maxChars && Math.max(canvas.width, canvas.height) > 420) {
-    // تصغير متناسب يحافظ على نسبة أبعاد الصورة، مع إعادة الخلفية البيضاء بعد تغيير حجم canvas.
     const scaleDown = Math.max(420 / Math.max(canvas.width, canvas.height), 0.78);
     canvas.width = Math.max(1, Math.round(canvas.width * scaleDown));
     canvas.height = Math.max(1, Math.round(canvas.height * scaleDown));
@@ -245,7 +237,6 @@ api.recordQuestionAdded = async () => {
   await setDoc(doc(db, 'analyticsCounters', 'main'), { questionsAdded: increment(1), updatedAt: serverTimestamp() }, { merge: true });
 };
 function getDailyBrowserVisitorId(date) {
-  // نفس المتصفح يُحسب مرة واحدة يوميًا حتى لو سجّل المستخدم الدخول بعد زيارة صفحة الدخول.
   const key = `qodrati_visitor_${date}`;
   try {
     let id = localStorage.getItem(key);
@@ -270,7 +261,6 @@ api.recordVisit = async (loadAdminCount = false) => {
   const visitorId = getDailyBrowserVisitorId(date);
   const visitorRef = doc(db, 'analyticsDaily', date, 'visitors', visitorId);
   await setDoc(visitorRef, { visitorId, lastSeenAt: serverTimestamp() }, { merge: true });
-  // Only an admin fetches the aggregate count; ordinary/anonymous visitors only record their own daily visit.
   if (loadAdminCount) {
     const snap = await getCountFromServer(collection(db, 'analyticsDaily', date, 'visitors'));
     api.todayVisitors = snap.data().count;
@@ -286,13 +276,10 @@ api.createPost = async post => {
 api.deletePost = async id => deleteDoc(doc(db, 'communityPosts', String(id)));
 api.toggleLike = async (id, uid, liked) => updateDoc(doc(db, 'communityPosts', String(id)), { likes: liked ? arrayRemove(uid) : arrayUnion(uid), updatedAt: serverTimestamp() });
 api.addReply = async (id, reply) => updateDoc(doc(db, 'communityPosts', String(id)), { replies: arrayUnion(reply), updatedAt: serverTimestamp() });
-// عدّاد الاختبارات المنتهية، محفوظ في users/{uid}/appMeta/stats (قاعدة appMeta تسمح لصاحب الحساب).
 api.recordQuizCompleted = async () => {
   if (!currentUid) return;
   await setDoc(doc(db, 'users', currentUid, 'appMeta', 'stats'), { quizzesTaken: increment(1), updatedAt: serverTimestamp() }, { merge: true });
 };
-// بلاغ واحد لكل مستخدم على كل منشور أو رد:
-//   منشور: postId_uid      |      رد: postId_replyId_uid
 api.reportPost = async (postId, replyId, reason) => {
   if (!currentUid) throw new Error('سجّل الدخول أولًا.');
   const pid = String(postId);
@@ -303,7 +290,6 @@ api.reportPost = async (postId, replyId, reason) => {
 };
 api.dismissReports = ids => Promise.all(ids.map(id => deleteDoc(doc(db, 'reports', String(id)))));
 api.getPost = async id => { const snap = await getDoc(doc(db, 'communityPosts', String(id))); return snap.exists() ? snap.data() : null; };
-// حذف رد واحد (الأدمن فقط حسب الـ Rules)
 api.removeReply = (postId, replyId) => runTransaction(db, async tx => {
   const ref = doc(db, 'communityPosts', String(postId));
   const snap = await tx.get(ref);
@@ -311,7 +297,6 @@ api.removeReply = (postId, replyId) => runTransaction(db, async tx => {
   const replies = (Array.isArray(snap.data().replies) ? snap.data().replies : []).filter(r => String(r.id) !== String(replyId));
   tx.update(ref, { replies, updatedAt: serverTimestamp() });
 });
-// حظر وفك حظر مستخدم (الأدمن فقط حسب الـ Rules)
 api.getUserBanned = async uid => { const snap = await getDoc(userRef(uid)); return snap.exists() && snap.data().banned === true; };
 api.setBanned = (uid, flag) => updateDoc(userRef(uid), { banned: !!flag });
 api.updateGamificationStats = ({ weekId, weeklyPoints, totalPoints, dailyStreak, lastDailyDate, duelWon }) => {
@@ -334,12 +319,9 @@ api.getPermanentLeaderboard = async (maxRows = 25) => {
     .map(d => ({ uid: d.id, ...d.data() }))
     .filter(u => (Number(u.totalPoints) || 0) > 0);
 };
-// إشعارات الأدمن لكل المستخدمين
 api.sendAnnouncement = ({ title, body }) => addDoc(collection(db, 'notifications'), { title, body, authorUid: currentUid, createdAt: serverTimestamp() });
 api.deleteAnnouncement = id => deleteDoc(doc(db, 'notifications', String(id)));
-// آخر وقت رأى فيه المستخدم الإشعارات (محفوظ في حسابه فيظهر العداد صحيحًا على أي جهاز)
 api.markNotificationsSeen = ms => setDoc(doc(db, 'users', currentUid, 'appMeta', 'notifState'), { seenAt: ms, updatedAt: serverTimestamp() }, { merge: true });
-// المجتمع: نحمّل آخر 20 منشورًا فقط، وزر «عرض المزيد» يزيد الحد.
 function subscribeCommunity(uid) {
   if (communityUnsub) { communityUnsub(); communityUnsub = null; }
   const q = query(collection(db, 'communityPosts'), orderBy('createdAt', 'desc'), limit(communityLimit));
@@ -375,7 +357,6 @@ api.startSync = async (uid, isAdminUser = false) => {
     if (!qInitialDone) {
       qInitialDone = true;
       if (snap.empty) {
-        // سجل التهيئة يمنع إعادة إنشاء الأسئلة الافتراضية بعد أن يحذف المستخدم آخر سؤال.
         const markerRef = doc(db, 'users', uid, 'appMeta', 'questionSeedsV1');
         const shouldSeed = await runTransaction(db, async tx => {
           const marker = await tx.get(markerRef);
@@ -400,7 +381,6 @@ api.startSync = async (uid, isAdminUser = false) => {
     if (!fInitialDone) {
       fInitialDone = true;
       if (snap.empty) {
-        // سجل مستقل للمجلدات الافتراضية؛ لا يعيدها التطبيق بعد حذفها لاحقًا.
         const markerRef = doc(db, 'users', uid, 'appMeta', 'folderSeedsV1');
         const shouldSeed = await runTransaction(db, async tx => {
           const marker = await tx.get(markerRef);
@@ -420,25 +400,20 @@ api.startSync = async (uid, isAdminUser = false) => {
     window.applyCloudFolders?.(snap.docs.map(d => d.data()));
     foldersReady = true; maybeReady();
   }, err => { console.error('Folders sync', err); if (!initialSyncSettled) { initialSyncSettled = true; rejectInitialSync(err); } }));
-  // عدّاد الاختبارات المحفوظ للمستخدم
   unsubscribers.push(onSnapshot(doc(db, 'users', uid, 'appMeta', 'stats'), snap => {
     if (currentUid !== uid) return;
     window.applyCloudQuizCount?.(snap.exists() ? snap.data().quizzesTaken : 0);
   }, err => console.warn('Quiz stats sync', err)));
-  // المجتمع: آخر 20 منشورًا فقط
   communityLimit = COMMUNITY_PAGE_SIZE;
   subscribeCommunity(uid);
-  // حالة الحظر الحية لحساب المستخدم نفسه
   unsubscribers.push(onSnapshot(userRef(uid), snap => {
     if (currentUid !== uid || !snap.exists()) return;
     window.applyCloudProfile?.({ banned: snap.data().banned === true, weeklyPoints: Number(snap.data().weeklyPoints) || 0, totalPoints: Number(snap.data().totalPoints ?? snap.data().points) || 0, weekId: snap.data().weekId || '', dailyStreak: Number(snap.data().dailyStreak) || 0, lastDailyDate: snap.data().lastDailyDate || '' });
   }, err => console.warn('Profile sync', err)));
-  // آخر وقت قرأ فيه المستخدم الإشعارات
   unsubscribers.push(onSnapshot(doc(db, 'users', uid, 'appMeta', 'notifState'), snap => {
     if (currentUid !== uid) return;
     window.applyNotifSeen?.(snap.exists() ? Number(snap.data().seenAt) || 0 : 0);
   }, err => console.warn('Notification state sync', err)));
-  // إشعارات الأدمن لكل المستخدمين (آخر 30)
   let notifFirstSnapshot = true;
   unsubscribers.push(onSnapshot(query(collection(db, 'notifications'), orderBy('createdAt', 'desc'), limit(30)), snap => {
     if (currentUid !== uid) return;
@@ -451,7 +426,6 @@ api.startSync = async (uid, isAdminUser = false) => {
     }
     notifFirstSnapshot = false;
   }, err => console.warn('Notifications sync', err)));
-  // البلاغات: للأدمن فقط (الـ Rules تمنع غيره من القراءة)
   if (isAdminUser) {
     let reportsFirstSnapshot = true;
     unsubscribers.push(onSnapshot(collection(db, 'reports'), snap => {
@@ -476,11 +450,15 @@ api.startSync = async (uid, isAdminUser = false) => {
   return syncInitPromise;
 };
 
+let authReadyResolve;
+const authReadyPromise = new Promise(resolve => { authReadyResolve = resolve; });
+let authResolved = false;
+
 onAuthStateChanged(auth, async user => {
+  if (!authResolved) { authResolved = true; authReadyResolve(user || null); }
   if (!user) {
     api.stopSync();
     window.onFirebaseUserChanged?.(null);
-    // جلسة مجهولة تسمح بإحصاء زوار صفحة الدخول قبل إنشاء حساب أو تسجيل الدخول.
     signInAnonymously(auth).catch(error => console.warn('Anonymous visitor tracking unavailable; enable Anonymous in Firebase Authentication.', error));
     return;
   }
@@ -490,13 +468,11 @@ onAuthStateChanged(auth, async user => {
   }
   try {
     const snap = await getDoc(userRef(user.uid));
-    if (!snap.exists()) { return; } // التسجيل الجديد قد يكون ما زال يكتب ملفه الشخصي
+    if (!snap.exists()) { return; }
     const data = snap.data();
     window.onFirebaseUserChanged?.({ uid: user.uid, username: data.username || user.email.split('@')[0], gender: data.gender || 'male', role: data.role || 'student', joinedAt: data.joinedAt || null, weeklyPoints: Number(data.weeklyPoints) || 0, totalPoints: Number(data.totalPoints ?? data.points) || 0, points: Number(data.totalPoints ?? data.points) || 0, weekId: data.weekId || '', dailyStreak: Number(data.dailyStreak) || 0, lastDailyDate: data.lastDailyDate || '', banned: data.banned === true });
   } catch (error) { console.error(error); }
 });
-window.firebaseAPI = api;
-window.firebaseReady = Promise.resolve(api);
 
 // --- غرف 1v1 الحقيقية عبر Firestore ---
 const duelRoomRef = code => doc(db, 'duelRooms', String(code).trim().toUpperCase());
@@ -510,6 +486,11 @@ function makeRoomCode() {
 }
 
 api.ensureDuelAuth = async () => {
+  if (typeof auth.authStateReady === 'function') {
+    await auth.authStateReady();
+  } else {
+    await authReadyPromise;
+  }
   if (auth.currentUser) return auth.currentUser;
   const cred = await signInAnonymously(auth);
   return cred.user;
@@ -524,7 +505,7 @@ api.createDuelRoom = async ({ name, cat, count, time }) => {
   const roomData = {
     code,
     token,
-    status: 'waiting', // waiting | playing | finished
+    status: 'waiting',
     started: false,
     seed: Math.floor(100000 + Math.random() * 899999),
     cat: cat || 'all',
@@ -552,13 +533,12 @@ api.joinDuelRoom = async ({ code, token, name }) => {
   const joinedRoom = await runTransaction(db, async tx => {
     const ref = duelRoomRef(cleanCode);
     const snap = await tx.get(ref);
-    if (!snap.exists()) throw new Error('الغرفة غير موجودة أو انتهت.');
+    if (!snap.exists()) throw new Error('الغرفة غير موجودة في السحابة أو انتهت.');
 
     const data = snap.data();
     const players = { ...(data.players || {}) };
     const alreadyIn = !!players[user.uid];
 
-    // لو دخل عبر رابط لازم التوكن يطابق؛ ولو بالكود اليدوي نسمح فقط لو الغرفة مفتوحة وبها مكان واحد
     if (token && data.token && token !== data.token) {
       throw new Error('رابط الدعوة غير صالح.');
     }
@@ -607,3 +587,6 @@ api.updateDuelPlayerState = async (code, uid, patch) => {
     updatedAt: serverTimestamp()
   });
 };
+
+window.firebaseAPI = api;
+window.firebaseReady = api.ensureDuelAuth().then(() => api).catch(() => api);
