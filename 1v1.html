@@ -3,183 +3,178 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>قدراتي | ساحة تحدي 1v1</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <title>منصة قُدراتي | تحدي 1v1 المباشر</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <style>
     :root {
-      --bg: #0b1120;
-      --surface: #131c31;
-      --surface-2: #1c2842;
-      --border: #2a3a5e;
-      --primary: #38bdf8;
-      --primary-2: #818cf8;
-      --accent: #22c55e;
-      --danger: #ef4444;
-      --text: #f1f5f9;
+      --bg-main: #0b1120;
+      --bg-card: #111b30;
+      --bg-soft: #1a2742;
+      --border: #2a3c63;
+      --accent: #38bdf8;
+      --accent-2: #6366f1;
+      --ok: #22c55e;
+      --bad: #ef4444;
+      --warn: #f59e0b;
+      --text: #f8fafc;
       --muted: #94a3b8;
+    }
+    body.theme-female {
+      --bg-main: #180d24;
+      --bg-card: #241336;
+      --bg-soft: #331b4d;
+      --border: #522b7a;
+      --accent: #f472b6;
+      --accent-2: #a855f7;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
     body {
-      background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
+      background: radial-gradient(circle at top, color-mix(in srgb, var(--accent-2) 26%, transparent), var(--bg-main) 58%);
       color: var(--text);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      padding: 20px 16px 40px;
     }
-    .container { width: 100%; max-width: 720px; }
     header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 24px;
-      padding: 12px 16px;
-      background: rgba(19, 28, 49, 0.85);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      backdrop-filter: blur(8px);
+      position: sticky; top: 0; z-index: 40;
+      background: color-mix(in srgb, var(--bg-card) 88%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-wrap {
+      max-width: 960px; margin: 0 auto; padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
     }
     .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
-    .brand-logo {
-      width: 44px; height: 44px; border-radius: 12px;
-      background: linear-gradient(135deg, var(--primary), var(--primary-2));
-      display: grid; place-items: center;
-      font-weight: 800; font-size: 22px; color: #0b1120;
-      box-shadow: 0 4px 16px rgba(56, 189, 248, 0.35);
+    .brand-icon {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #07101f; display: grid; place-items: center; font-size: 19px; font-weight: 900;
     }
-    .brand-title { font-size: 18px; font-weight: 800; line-height: 1.2; }
-    .brand-sub { font-size: 12px; color: var(--muted); }
-    .btn-back {
-      text-decoration: none; color: var(--text);
-      background: var(--surface-2); border: 1px solid var(--border);
-      padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 700;
-      transition: 0.2s;
+    .brand h1 { font-size: 18px; font-weight: 900; line-height: 1.15; }
+    .brand p { font-size: 11px; color: var(--muted); }
+    .btn {
+      border: 1px solid var(--border); background: var(--bg-soft); color: var(--text);
+      padding: 10px 16px; border-radius: 12px; font-weight: 800; font-size: 13px;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      transition: .18s;
     }
-    .btn-back:hover { border-color: var(--primary); color: var(--primary); }
+    .btn:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #07101f; border-color: transparent;
+    }
+    .btn-warn { background: var(--warn); color: #0b1120; border-color: transparent; }
+
+    main { max-width: 960px; width: 100%; margin: 24px auto 40px; padding: 0 16px; flex: 1; }
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 24px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 24px; box-shadow: 0 16px 40px rgba(0,0,0,.28);
     }
     .hidden { display: none !important; }
-    h1 { font-size: 24px; font-weight: 800; margin-bottom: 8px; }
-    p.lead { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
-    @media (max-width: 520px) { .grid-2 { grid-template-columns: 1fr; } }
-    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 700; }
     input, select {
-      width: 100%; padding: 11px 14px; border-radius: 12px;
-      background: var(--surface-2); border: 1px solid var(--border);
-      color: var(--text); font-size: 14px; outline: none;
+      width: 100%; padding: 11px 13px; border-radius: 12px;
+      background: var(--bg-soft); border: 1px solid var(--border); color: var(--text); font-size: 14px;
     }
-    input:focus, select:focus { border-color: var(--primary); }
-    .btn {
-      width: 100%; padding: 13px 18px; border-radius: 12px; border: none;
-      font-size: 15px; font-weight: 800; cursor: pointer; transition: 0.2s;
+    .invite-box {
+      margin-top: 16px; padding: 14px; border-radius: 14px;
+      background: var(--bg-soft); border: 1px dashed var(--accent);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
     }
-    .btn-primary {
-      background: linear-gradient(135deg, var(--primary), var(--primary-2));
-      color: #0b1120;
+    .code-pill {
+      font-family: monospace; font-size: 16px; font-weight: 900; letter-spacing: 1px;
+      padding: 6px 12px; border-radius: 10px; background: rgba(0,0,0,.25); color: var(--accent);
     }
-    .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
-    .btn-secondary {
-      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+    .status-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: rgba(0,0,0,.22); font-size: 13px;
     }
-    .btn-secondary:hover { border-color: var(--primary); }
-    .divider {
-      display: flex; align-items: center; gap: 12px; margin: 20px 0;
-      color: var(--muted); font-size: 13px;
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; background: var(--warn); }
+    .dot.ready { background: var(--ok); }
+
+    .arena-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .timer-box {
+      display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px;
+      background: var(--bg-soft); border: 1px solid var(--accent); font-weight: 900; font-size: 15px;
     }
-    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
-    .share-box {
-      display: flex; gap: 8px; margin-top: 14px; align-items: center;
-      background: var(--surface-2); border: 1px dashed var(--primary);
-      padding: 10px 12px; border-radius: 12px;
+    .timer-box.danger { border-color: var(--bad); color: #fca5a5; }
+    .progress-track { height: 8px; border-radius: 999px; background: var(--bg-soft); overflow: hidden; margin-bottom: 18px; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .25s; }
+    .q-title { font-size: 20px; font-weight: 800; line-height: 1.6; margin-bottom: 16px; }
+    .opts { display: grid; gap: 10px; }
+    .opt {
+      width: 100%; text-align: right; padding: 14px 16px; border-radius: 13px;
+      background: var(--bg-soft); border: 1px solid var(--border); color: var(--text);
+      font-size: 15px; font-weight: 700; cursor: pointer; transition: .15s;
     }
-    .share-box code { flex: 1; font-size: 13px; color: var(--primary); direction: ltr; text-align: left; overflow-x: auto; }
-    .topbar {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
-    }
-    .pill {
-      background: var(--surface-2); border: 1px solid var(--border);
-      padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 700;
-    }
-    .pill.timer { border-color: var(--primary); color: var(--primary); }
-    .question-text { font-size: 20px; font-weight: 700; margin-bottom: 18px; line-height: 1.6; }
-    .options { display: grid; gap: 10px; }
-    .option-btn {
-      width: 100%; text-align: right; padding: 14px 16px; border-radius: 12px;
-      background: var(--surface-2); border: 1px solid var(--border);
-      color: var(--text); font-size: 15px; font-weight: 600; cursor: pointer; transition: 0.15s;
-    }
-    .option-btn:hover:not(:disabled) { border-color: var(--primary); background: #223254; }
-    .option-btn.correct { border-color: var(--accent); background: rgba(34, 197, 94, 0.18); color: #86efac; }
-    .option-btn.wrong { border-color: var(--danger); background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
-    .scores {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0;
-    }
-    .score-card {
-      background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 14px; padding: 16px; text-align: center;
-    }
-    .score-num { font-size: 36px; font-weight: 800; color: var(--primary); }
+    .opt:hover:not(:disabled) { border-color: var(--accent); }
+    .opt.ok { border-color: var(--ok); background: rgba(34,197,94,.16); color: #bbf7d0; }
+    .opt.bad { border-color: var(--bad); background: rgba(239,68,68,.16); color: #fecaca; }
+
+    .scoreboard { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 18px 0; }
+    .player-box { background: var(--bg-soft); border: 1px solid var(--border); border-radius: 16px; padding: 18px; text-align: center; }
+    .player-score { font-size: 38px; font-weight: 900; color: var(--accent); }
     .toast {
       position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-      background: var(--primary); color: #0b1120; padding: 10px 20px;
-      border-radius: 999px; font-weight: 800; font-size: 14px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); z-index: 999;
+      background: var(--accent); color: #07101f; padding: 10px 18px; border-radius: 999px;
+      font-weight: 900; font-size: 13px; z-index: 99;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
+  <header>
+    <div class="nav-wrap">
       <a class="brand" href="index.html">
-        <div class="brand-logo" aria-hidden="true">Q</div>
+        <div class="brand-icon"><i class="fa-solid fa-graduation-cap"></i></div>
         <div>
-          <div class="brand-title">قدراتي | 1v1</div>
-          <div class="brand-sub">ساحة التحدي المباشر</div>
+          <h1>منصة قُدراتي</h1>
+          <p>ساحة تحدي 1v1 المباشرة</p>
         </div>
       </a>
-      <a href="index.html" class="btn-back">العودة للرئيسية</a>
-    </header>
+      <a class="btn" href="index.html"><i class="fa-solid fa-arrow-right"></i> الرئيسية</a>
+    </div>
+  </header>
 
-    <!-- شاشة الإعداد والانضمام -->
-    <section id="view-lobby" class="card">
-      <h1>تحدي 1v1 مع صديقك</h1>
-      <p class="lead">اختر القسم وعدد الأسئلة ثم ابدأ التحدي فورًا، أو أنشئ رابط دعوة بنفس الأسئلة.</p>
-
-      <div class="grid-2">
+  <main>
+    <!-- غرفة الانتظار والإنشاء (الكود والرابط ظاهران فورًا قبل البدء) -->
+    <section id="lobbyView" class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;">
         <div>
-          <label for="playerName">اسمك</label>
-          <input id="playerName" type="text" placeholder="مثال: أحمد" maxlength="20" />
+          <h2 style="font-size:22px;font-weight:900;">غرفة تحدي 1v1</h2>
+          <p style="font-size:13px;color:var(--muted);">أنشئ غرفة أو ادخل بكود صديقك، وشارك الرابط قبل بدء الجولة.</p>
         </div>
-        <div>
-          <label for="category">القسم</label>
-          <select id="category">
-            <option value="all">الكل (كمي + لفظي)</option>
-            <option value="quant">كمي</option>
-            <option value="verbal">لفظي</option>
-          </select>
-        </div>
+        <span id="syncModeBadge" class="code-pill" style="font-size:12px;">مزامنة فورية</span>
       </div>
 
       <div class="grid-2">
         <div>
-          <label for="questionCount">عدد الأسئلة</label>
-          <select id="questionCount">
+          <label for="myName">اسمك</label>
+          <input id="myName" type="text" placeholder="مثال: عمر" maxlength="20" />
+        </div>
+        <div>
+          <label for="catSelect">القسم</label>
+          <select id="catSelect">
+            <option value="all">الكل (كمي + لفظي)</option>
+            <option value="quant">القسم الكمي</option>
+            <option value="verbal">القسم اللفظي</option>
+          </select>
+        </div>
+        <div>
+          <label for="countSelect">عدد الأسئلة</label>
+          <select id="countSelect">
             <option value="5" selected>5 أسئلة</option>
             <option value="8">8 أسئلة</option>
             <option value="10">10 أسئلة</option>
           </select>
         </div>
         <div>
-          <label for="timePerQ">الوقت لكل سؤال (ثانية)</label>
-          <select id="timePerQ">
+          <label for="timeSelect">الوقت لكل سؤال</label>
+          <select id="timeSelect">
             <option value="15">15 ثانية</option>
             <option value="20" selected>20 ثانية</option>
             <option value="30">30 ثانية</option>
@@ -187,116 +182,154 @@
         </div>
       </div>
 
-      <button class="btn btn-primary" onclick="createAndStart()">ابدأ التحدي وأنشئ رابط دعوة</button>
-
-      <div id="shareContainer" class="share-box hidden">
-        <code id="shareLink"></code>
-        <button class="btn btn-secondary" style="width:auto;padding:8px 12px;font-size:13px;" onclick="copyShareLink()">نسخ</button>
+      <!-- رابط وكود الغرفة الظاهران مباشرة -->
+      <div class="invite-box">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;flex:1;min-width:240px;">
+          <span class="code-pill" id="roomCodeText">QDR-0000</span>
+          <input id="inviteUrlInput" type="text" readonly style="flex:1;min-width:200px;direction:ltr;text-align:left;font-size:12px;" />
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" type="button" onclick="copyInvite()"><i class="fa-solid fa-copy"></i> نسخ الرابط</button>
+          <button class="btn" type="button" onclick="createNewRoom()"><i class="fa-solid fa-rotate"></i> غرفة جديدة</button>
+        </div>
       </div>
 
-      <div class="divider">أو الانضمام بكود تحدٍ</div>
+      <div class="status-bar">
+        <div>
+          <span class="dot" id="oppDot"></span>
+          <strong id="oppStatusText">في انتظار انضمام الخصم...</strong>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input id="joinCodeInput" type="text" placeholder="كود الغرفة (مثال: QDR-4821)" style="width:180px;padding:8px 10px;direction:ltr;text-align:center;" />
+          <button class="btn" type="button" onclick="joinRoomByInput()">دخول</button>
+        </div>
+      </div>
 
-      <div style="display:flex;gap:10px;">
-        <input id="joinCode" type="text" placeholder="أدخل كود التحدي (مثال: QDR-4821)" style="direction:ltr;text-align:center;" />
-        <button class="btn btn-secondary" style="width:auto;white-space:nowrap;" onclick="joinByCode()">دخول</button>
+      <div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:10px;">
+        <button class="btn btn-primary" style="flex:1;padding:13px;" type="button" onclick="startMatch()">
+          <i class="fa-solid fa-play"></i> ابدأ التحدي الآن
+        </button>
       </div>
     </section>
 
-    <!-- شاشة اللعب -->
-    <section id="view-game" class="card hidden">
-      <div class="topbar">
-        <span class="pill" id="roomBadge">كود: ---</span>
-        <span class="pill" id="progressBadge">سؤال 1 / 5</span>
-        <span class="pill timer" id="timerBadge">20 ث</span>
+    <!-- ساحة المبارزة -->
+    <section id="arenaView" class="card hidden">
+      <div class="arena-head">
+        <span class="code-pill" id="arenaCode">QDR-0000</span>
+        <span id="arenaProgress" style="font-weight:800;font-size:14px;">سؤال 1 / 5</span>
+        <div class="timer-box" id="timerBox">
+          <i class="fa-solid fa-stopwatch"></i>
+          <span id="timerText">20 ث</span>
+        </div>
       </div>
-      <div id="questionText" class="question-text"></div>
-      <div id="optionsList" class="options"></div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+      <div class="scoreboard" style="margin:0 0 16px;">
+        <div class="player-box" style="padding:10px;">
+          <div style="font-size:12px;color:var(--muted);" id="liveMyName">أنت</div>
+          <div class="player-score" style="font-size:24px;" id="liveMyScore">0</div>
+        </div>
+        <div class="player-box" style="padding:10px;">
+          <div style="font-size:12px;color:var(--muted);" id="liveOppName">الخصم</div>
+          <div class="player-score" style="font-size:24px;" id="liveOppScore">0</div>
+        </div>
+      </div>
+
+      <div class="q-title" id="questionText"></div>
+      <div class="opts" id="optionsBox"></div>
     </section>
 
     <!-- شاشة النتيجة -->
-    <section id="view-result" class="card hidden" style="text-align:center;">
-      <h1 id="resultTitle">انتهى التحدي!</h1>
-      <p class="lead" id="resultSubtitle"></p>
+    <section id="resultView" class="card hidden" style="text-align:center;">
+      <h2 id="resultHeading" style="font-size:26px;font-weight:900;">انتهت المبارزة</h2>
+      <p id="resultSub" style="color:var(--muted);margin-top:6px;"></p>
 
-      <div class="scores">
-        <div class="score-card">
-          <div style="color:var(--muted);font-size:13px;" id="myNameLabel">أنت</div>
-          <div class="score-num" id="myScoreLabel">0</div>
+      <div class="scoreboard">
+        <div class="player-box">
+          <div id="resMyName" style="color:var(--muted);font-size:13px;">أنت</div>
+          <div id="resMyScore" class="player-score">0</div>
         </div>
-        <div class="score-card">
-          <div style="color:var(--muted);font-size:13px;">الخصم (تحدي الرابط)</div>
-          <div class="score-num" id="oppScoreLabel">-</div>
+        <div class="player-box">
+          <div id="resOppName" style="color:var(--muted);font-size:13px;">الخصم</div>
+          <div id="resOppScore" class="player-score">0</div>
         </div>
       </div>
 
-      <div class="share-box" style="margin-bottom:16px;">
-        <code id="resultShareLink"></code>
-        <button class="btn btn-secondary" style="width:auto;padding:8px 12px;font-size:13px;" onclick="copyResultLink()">نسخ رابط التحدي</button>
-      </div>
-
-      <div class="grid-2">
-        <button class="btn btn-primary" onclick="restartSame()">إعادة التحدي</button>
-        <button class="btn btn-secondary" onclick="backToLobby()">تحدي جديد</button>
+      <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;">
+        <button class="btn btn-primary" type="button" onclick="rematch()"><i class="fa-solid fa-rotate-right"></i> إعادة التحدي</button>
+        <button class="btn" type="button" onclick="backToLobby()"><i class="fa-solid fa-door-open"></i> العودة للغرفة</button>
       </div>
     </section>
-  </div>
+  </main>
 
   <div id="toast" class="toast hidden"></div>
 
   <script>
-    // بنك أسئلة احتياطي يعمل فورًا حتى لو لم يُرفع questions.json
-    const FALLBACK_QUESTIONS = [
-      { q: "إذا كان 3س + 5 = 20، فما قيمة س؟", a: ["3", "4", "5", "6"], c: 2, cat: "quant" },
-      { q: "متوسط الأعداد (10، 20، 30، 40) يساوي:", a: ["20", "25", "30", "35"], c: 1, cat: "quant" },
-      { q: "نسبة 25% من العدد 200 هي:", a: ["25", "40", "50", "75"], c: 2, cat: "quant" },
-      { q: "محيط مربع طول ضلعه 7 سم يساوي:", a: ["14 سم", "21 سم", "28 سم", "49 سم"], c: 2, cat: "quant" },
-      { q: "العدد التالي في المتتابعة: 2، 6، 12، 20، ...", a: ["28", "30", "32", "36"], c: 1, cat: "quant" },
-      { q: "العلاقة في (نحلة : عسل) تشبه العلاقة في:", a: ["بقرة : حليب", "شجرة : غابة", "قلم : كتاب", "بحر : سمك"], c: 0, cat: "verbal" },
-      { q: "مضاد كلمة (الإيجاز) هو:", a: ["الاختصار", "الإسهاب", "الوضوح", "التنظيم"], c: 1, cat: "verbal" },
-      { q: "أكمل الجملة: النجاح لا يأتي بالصدفة بل بالعمل ...... والتخطيط السليم.", a: ["المستمر", "البسيط", "المتقطع", "السريع"], c: 0, cat: "verbal" },
-      { q: "العلاقة في (طبيب : مشرط) تشبه العلاقة في:", a: ["نجار : منشار", "مدرس : طالب", "سماء : مطر", "باب : خشب"], c: 0, cat: "verbal" },
-      { q: "معنى كلمة (استنباط) هو:", a: ["إخفاء", "استخراج", "تأجيل", "إنكار"], c: 1, cat: "verbal" }
+    const BANK = [
+      { q: "إذا كان 2س + 6 = 18، فما قيمة س؟", a: ["4", "5", "6", "7"], c: 2, cat: "quant" },
+      { q: "مساحة مستطيل بعداه 6 و 8 تساوي:", a: ["14", "28", "48", "64"], c: 2, cat: "quant" },
+      { q: "نسبة 20% من 150 تساوي:", a: ["20", "25", "30", "35"], c: 2, cat: "quant" },
+      { q: "المتوسط الحسابي للأعداد (12، 16، 20) هو:", a: ["15", "16", "17", "18"], c: 1, cat: "quant" },
+      { q: "الحد التالي في المتتابعة: 3، 9، 27، ...", a: ["54", "63", "81", "108"], c: 2, cat: "quant" },
+      { q: "العلاقة في (طبيب : مستشفى) مثل:", a: ["معلم : مدرسة", "كتاب : مكتبة", "طيار : سحاب", "مزارع : حصاد"], c: 0, cat: "verbal" },
+      { q: "مرادف كلمة (التريث) هو:", a: ["العجلة", "التأني", "التردد", "الغفلة"], c: 1, cat: "verbal" },
+      { q: "أكمل: العلم نور والجهل ......", a: ["ظلام", "سراب", "غبار", "برد"], c: 0, cat: "verbal" },
+      { q: "مضاد كلمة (الإسراف) هو:", a: ["التبذير", "الاعتدال", "الكرم", "الزيادة"], c: 1, cat: "verbal" },
+      { q: "العلاقة في (إصبع : يد) مثل:", a: ["غصن : شجرة", "باب : مفتاح", "سيارة : طريق", "قلم : ورق"], c: 0, cat: "verbal" }
     ];
 
-    let allQuestions = [...FALLBACK_QUESTIONS];
-    let gameState = {
+    const $ = (id) => document.getElementById(id);
+    const clientId = "P-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+
+    let room = {
       code: "",
-      seed: 0,
+      seed: 1000,
       cat: "all",
       count: 5,
-      timePerQ: 20,
+      time: 20,
+      hostId: clientId,
+      players: {},
+      started: false
+    };
+
+    let match = {
       questions: [],
       index: 0,
       score: 0,
-      oppScore: null,
-      timerId: null,
-      remaining: 20,
+      timer: null,
+      left: 20,
       locked: false
     };
 
-    const $ = (id) => document.getElementById(id);
+    let channel = null;
 
-    function showToast(msg) {
+    function toast(msg) {
       const el = $("toast");
       el.textContent = msg;
       el.classList.remove("hidden");
-      setTimeout(() => el.classList.add("hidden"), 2200);
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.add("hidden"), 2200);
     }
 
-    // مولد عشوائي ثابت بنفس الـ seed ليحصل الطرفان على نفس الأسئلة بنفس الترتيب
-    function mulberry32(a) {
-      return function () {
-        let t = (a += 0x6d2b79f5);
-        t = Math.imul(t ^ (t >>> 15), t | 1);
-        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    function applyThemeFromStorage() {
+      const gender = localStorage.getItem("qodrati_gender") || localStorage.getItem("gender");
+      document.body.classList.toggle("theme-female", gender === "female");
+      const savedName = localStorage.getItem("qodrati_username") || localStorage.getItem("username");
+      if (savedName && !$("myName").value) $("myName").value = savedName;
+    }
+
+    function seededRng(seed) {
+      let s = seed >>> 0;
+      return () => {
+        s = (s * 1664525 + 1013904223) >>> 0;
+        return s / 4294967296;
       };
     }
 
-    function pickQuestions(cat, count, seed) {
-      const pool = cat === "all" ? [...allQuestions] : allQuestions.filter((x) => x.cat === cat);
-      const list = pool.length ? pool : [...allQuestions];
-      const rng = mulberry32(seed);
+    function buildQuestions(cat, count, seed) {
+      const pool = cat === "all" ? [...BANK] : BANK.filter((q) => q.cat === cat);
+      const list = pool.length ? pool : [...BANK];
+      const rng = seededRng(seed);
       for (let i = list.length - 1; i > 0; i--) {
         const j = Math.floor(rng() * (i + 1));
         [list[i], list[j]] = [list[j], list[i]];
@@ -304,171 +337,291 @@
       return list.slice(0, Math.min(count, list.length));
     }
 
-    function buildShareUrl(includeScore = false) {
-      const url = new URL(window.location.href);
-      url.search = "";
-      url.searchParams.set("challenge", gameState.code);
-      url.searchParams.set("seed", String(gameState.seed));
-      url.searchParams.set("cat", gameState.cat);
-      url.searchParams.set("n", String(gameState.count));
-      url.searchParams.set("t", String(gameState.timePerQ));
-      if (includeScore) url.searchParams.set("opp", String(gameState.score));
-      return url.toString();
+    function inviteUrl(code, seed, cat, count, time) {
+      const u = new URL(window.location.href);
+      u.search = "";
+      u.searchParams.set("room", code);
+      u.searchParams.set("seed", seed);
+      u.searchParams.set("cat", cat);
+      u.searchParams.set("n", count);
+      u.searchParams.set("t", time);
+      return u.toString();
     }
 
-    function createAndStart() {
+    function storageKey(code) {
+      return "qodrati_1v1_room_" + code;
+    }
+
+    function saveAndBroadcast(type = "state") {
+      try { localStorage.setItem(storageKey(room.code), JSON.stringify(room)); } catch (_) {}
+      if (channel) channel.postMessage({ type, room });
+    }
+
+    function connectChannel(code) {
+      if (channel) channel.close();
+      if ("BroadcastChannel" in window) {
+        channel = new BroadcastChannel("qodrati_1v1_" + code);
+        channel.onmessage = (ev) => {
+          if (!ev.data || !ev.data.room) return;
+          room = ev.data.room;
+          renderLobbyStatus();
+          updateLiveScores();
+          if (room.started && $("arenaView").classList.contains("hidden") && $("resultView").classList.contains("hidden")) {
+            launchArena();
+          }
+        };
+      }
+    }
+
+    function registerSelf() {
+      const name = ($("myName").value || "").trim() || "لاعب";
+      room.players[clientId] = {
+        name,
+        score: room.players[clientId]?.score || 0,
+        done: room.players[clientId]?.done || false,
+        ts: Date.now()
+      };
+      saveAndBroadcast("join");
+      renderLobbyStatus();
+    }
+
+    function renderLobbyStatus() {
+      $("roomCodeText").textContent = room.code;
+      $("inviteUrlInput").value = inviteUrl(room.code, room.seed, room.cat, room.count, room.time);
+
+      const oppEntry = Object.entries(room.players).find(([id]) => id !== clientId);
+      const dot = $("oppDot");
+      const txt = $("oppStatusText");
+      if (oppEntry) {
+        dot.classList.add("ready");
+        txt.textContent = `الخصم متصل: ${oppEntry[1].name} (جاهز للمبارزة)`;
+      } else {
+        dot.classList.remove("ready");
+        txt.textContent = "في انتظار انضمام الخصم... انسخ الرابط وأرسله لصديقك";
+      }
+    }
+
+    function createNewRoom() {
       const seed = Math.floor(100000 + Math.random() * 899999);
-      const code = "QDR-" + String(seed).slice(-4);
-      gameState.code = code;
-      gameState.seed = seed;
-      gameState.cat = $("category").value;
-      gameState.count = parseInt($("questionCount").value, 10);
-      gameState.timePerQ = parseInt($("timePerQ").value, 10);
-      gameState.oppScore = null;
-
-      $("shareLink").textContent = buildShareUrl(false);
-      $("shareContainer").classList.remove("hidden");
-      startGame();
+      room = {
+        code: "QDR-" + String(seed).slice(-4),
+        seed,
+        cat: $("catSelect").value,
+        count: parseInt($("countSelect").value, 10),
+        time: parseInt($("timeSelect").value, 10),
+        hostId: clientId,
+        players: {},
+        started: false
+      };
+      connectChannel(room.code);
+      registerSelf();
+      toast("تم إنشاء غرفة جديدة");
     }
 
-    function joinByCode() {
-      const raw = $("joinCode").value.trim().toUpperCase();
-      if (!raw) return showToast("أدخل كود التحدي أولاً");
-      const digits = raw.replace(/\D/g, "");
-      const seed = digits ? parseInt(digits, 10) : 1234;
-      gameState.code = raw;
-      gameState.seed = seed;
-      gameState.cat = $("category").value;
-      gameState.count = parseInt($("questionCount").value, 10);
-      gameState.timePerQ = parseInt($("timePerQ").value, 10);
-      startGame();
+    function joinRoomByInput() {
+      const code = ($("joinCodeInput").value || "").trim().toUpperCase();
+      if (!code) return toast("أدخل كود الغرفة أولاً");
+      const cached = localStorage.getItem(storageKey(code));
+      if (cached) {
+        room = JSON.parse(cached);
+      } else {
+        const digits = parseInt(code.replace(/\D/g, ""), 10) || 4821;
+        room = { ...room, code, seed: digits, started: false, players: {} };
+      }
+      $("catSelect").value = room.cat;
+      $("countSelect").value = String(room.count);
+      $("timeSelect").value = String(room.time);
+      connectChannel(room.code);
+      registerSelf();
+      toast("تم الانضمام للغرفة " + code);
     }
 
-    function startGame() {
-      gameState.questions = pickQuestions(gameState.cat, gameState.count, gameState.seed);
-      gameState.index = 0;
-      gameState.score = 0;
-      $("view-lobby").classList.add("hidden");
-      $("view-result").classList.add("hidden");
-      $("view-game").classList.remove("hidden");
-      $("roomBadge").textContent = "كود: " + gameState.code;
+    function copyInvite() {
+      const val = $("inviteUrlInput").value;
+      navigator.clipboard?.writeText(val).then(() => toast("تم نسخ رابط الدعوة"), () => toast("انسخ الرابط من الحقل"));
+    }
+
+    function startMatch() {
+      room.cat = $("catSelect").value;
+      room.count = parseInt($("countSelect").value, 10);
+      room.time = parseInt($("timeSelect").value, 10);
+      room.started = true;
+      Object.keys(room.players).forEach((id) => {
+        room.players[id].score = 0;
+        room.players[id].done = false;
+      });
+      registerSelf();
+      saveAndBroadcast("start");
+      launchArena();
+    }
+
+    function launchArena() {
+      match.questions = buildQuestions(room.cat, room.count, room.seed);
+      match.index = 0;
+      match.score = 0;
+      $("lobbyView").classList.add("hidden");
+      $("resultView").classList.add("hidden");
+      $("arenaView").classList.remove("hidden");
+      $("arenaCode").textContent = room.code;
+      updateLiveScores();
       renderQuestion();
     }
 
-    function renderQuestion() {
-      clearInterval(gameState.timerId);
-      gameState.locked = false;
-      const item = gameState.questions[gameState.index];
-      if (!item) return finishGame();
+    function updateLiveScores() {
+      const me = room.players[clientId] || { name: $("myName").value || "أنت", score: 0 };
+      const oppEntry = Object.entries(room.players).find(([id]) => id !== clientId);
+      const opp = oppEntry ? oppEntry[1] : { name: "الخصم (بانتظار الدخول)", score: 0 };
 
-      $("progressBadge").textContent = `سؤال ${gameState.index + 1} / ${gameState.questions.length}`;
-      $("questionText").textContent = item.q;
-      const list = $("optionsList");
-      list.innerHTML = "";
-      item.a.forEach((opt, idx) => {
-        const btn = document.createElement("button");
-        btn.className = "option-btn";
-        btn.textContent = opt;
-        btn.onclick = () => answer(idx, btn);
-        list.appendChild(btn);
+      $("liveMyName").textContent = me.name;
+      $("liveMyScore").textContent = me.score;
+      $("liveOppName").textContent = opp.name;
+      $("liveOppScore").textContent = opp.score;
+    }
+
+    function renderQuestion() {
+      clearInterval(match.timer);
+      match.locked = false;
+      const q = match.questions[match.index];
+      if (!q) return finishMatch();
+
+      $("arenaProgress").textContent = `سؤال ${match.index + 1} / ${match.questions.length}`;
+      $("progressFill").style.width = `${((match.index + 1) / match.questions.length) * 100}%`;
+      $("questionText").textContent = q.q;
+
+      const box = $("optionsBox");
+      box.innerHTML = "";
+      q.a.forEach((txt, idx) => {
+        const b = document.createElement("button");
+        b.className = "opt";
+        b.textContent = txt;
+        b.onclick = () => choose(idx, b);
+        box.appendChild(b);
       });
 
-      gameState.remaining = gameState.timePerQ;
-      $("timerBadge").textContent = `${gameState.remaining} ث`;
-      gameState.timerId = setInterval(() => {
-        gameState.remaining -= 1;
-        $("timerBadge").textContent = `${gameState.remaining} ث`;
-        if (gameState.remaining <= 0) {
-          clearInterval(gameState.timerId);
-          lockAndReveal(item.c, null);
+      match.left = room.time;
+      paintTimer();
+      match.timer = setInterval(() => {
+        match.left -= 1;
+        paintTimer();
+        if (match.left <= 0) {
+          clearInterval(match.timer);
+          reveal(q.c, null);
         }
       }, 1000);
     }
 
-    function answer(idx, btn) {
-      if (gameState.locked) return;
-      clearInterval(gameState.timerId);
-      const item = gameState.questions[gameState.index];
-      if (idx === item.c) gameState.score += 1;
-      lockAndReveal(item.c, btn);
+    function paintTimer() {
+      $("timerText").textContent = `${match.left} ث`;
+      $("timerBox").classList.toggle("danger", match.left <= 5);
     }
 
-    function lockAndReveal(correctIdx, clickedBtn) {
-      gameState.locked = true;
-      const buttons = [...$("optionsList").querySelectorAll(".option-btn")];
-      buttons.forEach((b, i) => {
-        b.disabled = true;
-        if (i === correctIdx) b.classList.add("correct");
+    function choose(idx, btn) {
+      if (match.locked) return;
+      clearInterval(match.timer);
+      const q = match.questions[match.index];
+      if (idx === q.c) {
+        match.score += 1;
+        room.players[clientId].score = match.score;
+        saveAndBroadcast("score");
+        updateLiveScores();
+      }
+      reveal(q.c, btn);
+    }
+
+    function reveal(correctIdx, btn) {
+      match.locked = true;
+      const opts = [...$("optionsBox").querySelectorAll(".opt")];
+      opts.forEach((o, i) => {
+        o.disabled = true;
+        if (i === correctIdx) o.classList.add("ok");
       });
-      if (clickedBtn && buttons.indexOf(clickedBtn) !== correctIdx) {
-        clickedBtn.classList.add("wrong");
-      }
+      if (btn && opts.indexOf(btn) !== correctIdx) btn.classList.add("bad");
       setTimeout(() => {
-        gameState.index += 1;
+        match.index += 1;
         renderQuestion();
-      }, 850);
+      }, 900);
     }
 
-    function finishGame() {
-      clearInterval(gameState.timerId);
-      $("view-game").classList.add("hidden");
-      $("view-result").classList.remove("hidden");
+    function finishMatch() {
+      clearInterval(match.timer);
+      room.players[clientId].score = match.score;
+      room.players[clientId].done = true;
+      saveAndBroadcast("finish");
 
-      const myName = $("playerName").value.trim() || "أنت";
-      $("myNameLabel").textContent = myName;
-      $("myScoreLabel").textContent = `${gameState.score} / ${gameState.questions.length}`;
-      $("resultShareLink").textContent = buildShareUrl(true);
+      $("arenaView").classList.add("hidden");
+      $("resultView").classList.remove("hidden");
 
-      if (gameState.oppScore !== null) {
-        $("oppScoreLabel").textContent = `${gameState.oppScore} / ${gameState.questions.length}`;
-        if (gameState.score > gameState.oppScore) {
-          $("resultTitle").textContent = "مبروك! فزت في التحدي";
-          $("resultSubtitle").textContent = "أداء ممتاز! أرسل الرابط لصديقك لجولة إعادة.";
-        } else if (gameState.score < gameState.oppScore) {
-          $("resultTitle").textContent = "حظ أوفر! فاز الخصم هذه المرة";
-          $("resultSubtitle").textContent = "يمكنك إعادة التحدي ومحاولة كسر النتيجة.";
-        } else {
-          $("resultTitle").textContent = "تعادل رائع!";
-          $("resultSubtitle").textContent = "النتيجة متساوية، جرّب جولة جديدة لحسم الفوز.";
-        }
+      const me = room.players[clientId];
+      const oppEntry = Object.entries(room.players).find(([id]) => id !== clientId);
+      const opp = oppEntry ? oppEntry[1] : null;
+
+      $("resMyName").textContent = me.name;
+      $("resMyScore").textContent = `${me.score} / ${match.questions.length}`;
+      $("resOppName").textContent = opp ? opp.name : "الخصم";
+      $("resOppScore").textContent = opp ? `${opp.score} / ${match.questions.length}` : "لم ينهِ بعد";
+
+      if (!opp) {
+        $("resultHeading").textContent = "أنهيت جولتك!";
+        $("resultSub").textContent = "أرسل رابط الغرفة لصديقك ليلعب نفس الأسئلة وتُقارن نتيجتك.";
+      } else if (me.score > opp.score) {
+        $("resultHeading").textContent = "مبروك! فزت في التحدي 🏆";
+        $("resultSub").textContent = "تفوقت على خصمك في نفس الأسئلة.";
+      } else if (me.score < opp.score) {
+        $("resultHeading").textContent = "فاز الخصم هذه المرة";
+        $("resultSub").textContent = "جرّب جولة إعادة لتعويض النتيجة.";
       } else {
-        $("oppScoreLabel").textContent = "بانتظار الخصم";
-        $("resultTitle").textContent = "أنهيت جولتك!";
-        $("resultSubtitle").textContent = "انسخ رابط التحدي بالأسفل وأرسله لصديقك ليلعب نفس الأسئلة.";
+        $("resultHeading").textContent = "تعادل متكافئ!";
+        $("resultSub").textContent = "كلاكما حقق نفس النتيجة.";
       }
     }
 
-    function copyText(text) {
-      navigator.clipboard.writeText(text).then(
-        () => showToast("تم نسخ الرابط"),
-        () => showToast("تعذر النسخ، انسخه يدويًا")
-      );
+    function rematch() {
+      room.seed = Math.floor(100000 + Math.random() * 899999);
+      startMatch();
     }
-    function copyShareLink() { copyText($("shareLink").textContent); }
-    function copyResultLink() { copyText($("resultShareLink").textContent); }
-    function restartSame() { startGame(); }
+
     function backToLobby() {
-      $("view-result").classList.add("hidden");
-      $("view-lobby").classList.remove("hidden");
+      clearInterval(match.timer);
+      room.started = false;
+      saveAndBroadcast("lobby");
+      $("resultView").classList.add("hidden");
+      $("arenaView").classList.add("hidden");
+      $("lobbyView").classList.remove("hidden");
+      renderLobbyStatus();
     }
 
-    // قراءة رابط التحدي تلقائيًا عند فتح الصفحة
-    (function initFromUrl() {
+    // تهيئة الغرفة من الرابط أو إنشاء غرفة جاهزة فورًا
+    (function init() {
+      applyThemeFromStorage();
       const p = new URLSearchParams(window.location.search);
-      const ch = p.get("challenge");
-      if (ch) {
-        gameState.code = ch;
-        gameState.seed = parseInt(p.get("seed") || "123456", 10);
-        gameState.cat = p.get("cat") || "all";
-        gameState.count = parseInt(p.get("n") || "5", 10);
-        gameState.timePerQ = parseInt(p.get("t") || "20", 10);
-        const opp = p.get("opp");
-        if (opp !== null) gameState.oppScore = parseInt(opp, 10);
-        $("joinCode").value = ch;
-        $("category").value = gameState.cat;
-        $("questionCount").value = String(gameState.count);
-        $("timePerQ").value = String(gameState.timePerQ);
+      const paramRoom = p.get("room");
+      if (paramRoom) {
+        const cached = localStorage.getItem(storageKey(paramRoom));
+        room = cached ? JSON.parse(cached) : {
+          code: paramRoom,
+          seed: parseInt(p.get("seed") || "4821", 10),
+          cat: p.get("cat") || "all",
+          count: parseInt(p.get("n") || "5", 10),
+          time: parseInt(p.get("t") || "20", 10),
+          hostId: clientId,
+          players: {},
+          started: false
+        };
+        $("catSelect").value = room.cat;
+        $("countSelect").value = String(room.count);
+        $("timeSelect").value = String(room.time);
+        connectChannel(room.code);
+        registerSelf();
+      } else {
+        createNewRoom();
       }
+      window.addEventListener("storage", (e) => {
+        if (e.key === storageKey(room.code) && e.newValue) {
+          room = JSON.parse(e.newValue);
+          renderLobbyStatus();
+          updateLiveScores();
+        }
+      });
     })();
   </script>
 </body>
