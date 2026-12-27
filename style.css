@@ -1,79 +1,121 @@
 /* =========================================================
-   Qodrati — Minimalist Editorial Theme (Apple / Microsoft / Alphabet)
+   Qodrati — Global Minimalist Light System (Apple / Google / Microsoft)
    ========================================================= */
 
 :root {
-  color-scheme: dark;
-  --font-sans: 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --bg-canvas: #090d16;
-  --bg-elevated: rgba(17, 24, 39, 0.78);
-  --bg-surface: rgba(24, 33, 52, 0.72);
-  --bg-input: #0e1525;
-  --border-subtle: rgba(148, 163, 184, 0.16);
-  --border-strong: rgba(148, 163, 184, 0.28);
-  --text-primary: #f5f7fb;
-  --text-secondary: #cbd5e1;
-  --text-muted: #94a3b8;
+  color-scheme: light;
+  --font-sans: 'Cairo', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+
+  /* Canvas & Surfaces */
+  --bg-page: #ffffff;
+  --bg-subtle: #f5f7fa;
+  --bg-card: #ffffff;
+  --bg-glass: rgba(255, 255, 255, 0.84);
+  --bg-input: #f8fafc;
+
+  /* Borders & Hairlines */
+  --hairline: rgba(15, 23, 42, 0.09);
+  --hairline-strong: rgba(15, 23, 42, 0.18);
+
+  /* Typography */
+  --ink-primary: #0f172a;
+  --ink-secondary: #475569;
+  --ink-muted: #64748b;
+
+  /* Radii & Shadows */
+  --radius-hero: 28px;
   --radius-card: 20px;
   --radius-control: 12px;
-  --shadow-soft: 0 12px 32px rgba(0, 0, 0, 0.28);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px rgba(15, 23, 42, 0.06);
+  --shadow-hover: 0 4px 12px rgba(15, 23, 42, 0.06), 0 20px 44px rgba(15, 23, 42, 0.09);
 }
 
 :root.theme-male {
-  --accent-main: #38bdf8;
-  --accent-hover: #0ea5e9;
-  --accent-soft: rgba(56, 189, 248, 0.14);
-  --accent-ring: rgba(56, 189, 248, 0.35);
-  --badge-bg: rgba(14, 165, 233, 0.18);
-  --ambient-glow: radial-gradient(900px 420px at 50% -8%, rgba(56, 189, 248, 0.12), transparent 65%);
+  --brand: #0066cc;          /* Apple / Corporate Blue */
+  --brand-hover: #004c99;
+  --brand-tint: rgba(0, 102, 204, 0.09);
+  --brand-ring: rgba(0, 102, 204, 0.22);
+  --hero-wash: radial-gradient(920px 380px at 50% -10%, rgba(0, 102, 204, 0.09), transparent 70%);
 }
 
 :root.theme-female {
-  --accent-main: #f472b6;
-  --accent-hover: #ec4899;
-  --accent-soft: rgba(244, 114, 182, 0.14);
-  --accent-ring: rgba(244, 114, 182, 0.35);
-  --badge-bg: rgba(236, 72, 153, 0.18);
-  --ambient-glow: radial-gradient(900px 420px at 50% -8%, rgba(244, 114, 182, 0.13), transparent 65%);
+  --brand: #9d174d;          /* Refined Editorial Plum/Rose */
+  --brand-hover: #831843;
+  --brand-tint: rgba(157, 23, 77, 0.09);
+  --brand-ring: rgba(157, 23, 77, 0.22);
+  --hero-wash: radial-gradient(920px 380px at 50% -10%, rgba(157, 23, 77, 0.09), transparent 70%);
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   font-family: var(--font-sans);
-  background-color: var(--bg-canvas);
-  background-image: var(--ambient-glow);
+  background-color: var(--bg-page);
+  background-image: var(--hero-wash);
   background-repeat: no-repeat;
-  color: var(--text-primary);
-  letter-spacing: -0.01em;
+  color: var(--ink-primary);
+  letter-spacing: -0.012em;
+  line-height: 1.65;
   -webkit-font-smoothing: antialiased;
-  transition: background-color 0.28s ease, color 0.28s ease;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-/* Header & Navigation — Glassy Minimalism */
+/* Sticky Navigation Bar */
 header.custom-card,
 nav#appNav.custom-card {
-  background: rgba(11, 16, 28, 0.76);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  border-color: var(--border-subtle);
-  box-shadow: none;
+  background: var(--bg-glass);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border-color: var(--hairline);
+  border-radius: 0;
+  box-shadow: 0 1px 0 var(--hairline);
 }
 
-/* Cards */
+/* Editorial Cards */
 .custom-card {
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+  color: var(--ink-primary);
+  border: 1px solid var(--hairline);
   border-radius: var(--radius-card);
-  box-shadow: var(--shadow-soft);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-card);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.22s ease;
 }
 
-/* Auth Screen: Remove rectangle/box around the top login icon */
+main .custom-card:hover {
+  border-color: var(--hairline-strong);
+  box-shadow: var(--shadow-hover);
+}
+
+/* Auth / Hero Section Hierarchy */
+#view-auth {
+  padding-top: 12px;
+  padding-bottom: 24px;
+}
+
+#view-auth > .custom-card:first-child {
+  background: linear-gradient(180deg, #ffffff 0%, var(--bg-subtle) 100%) !important;
+  border-radius: var(--radius-hero);
+  padding: clamp(24px, 4vw, 40px);
+  animation: none;
+}
+
+#view-auth h2 {
+  color: var(--ink-primary);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+/* Remove box/rectangle around the login icon */
 #view-auth > .custom-card:last-of-type > .text-center.mb-6 > div:first-child {
   width: auto !important;
   height: auto !important;
   padding: 0 !important;
-  margin: 0 auto 12px !important;
+  margin: 0 auto 14px !important;
   background: transparent !important;
   border: none !important;
   border-radius: 0 !important;
@@ -81,113 +123,174 @@ nav#appNav.custom-card {
 }
 
 #view-auth > .custom-card:last-of-type > .text-center.mb-6 > div:first-child i {
-  font-size: 2.25rem;
-  color: var(--accent-main);
+  font-size: 2.35rem;
+  color: var(--brand);
 }
 
-/* Instant guest card softened to match minimalist tone */
-#view-auth .pulse-amber {
-  animation: none;
-  background: var(--bg-surface) !important;
-  border-color: var(--border-subtle) !important;
-  box-shadow: var(--shadow-soft);
-}
-
-/* Typography contrast */
-.text-slate-400,
-.text-slate-500 {
-  color: var(--text-muted) !important;
-}
-
+/* Override dark utility classes inside light editorial cards */
+.text-slate-200,
 .text-slate-300 {
-  color: var(--text-secondary) !important;
+  color: var(--ink-secondary) !important;
+}
+
+.text-slate-400,
+.text-slate-500,
+.text-white\/70 {
+  color: var(--ink-muted) !important;
+}
+
+.bg-slate-900,
+.bg-slate-900\/90,
+.bg-slate-900\/80,
+.bg-slate-900\/70,
+.bg-slate-900\/60,
+.bg-slate-900\/50,
+.bg-slate-950,
+.bg-slate-950\/50,
+.bg-slate-800,
+.bg-slate-800\/60,
+.bg-slate-800\/50 {
+  background-color: var(--bg-subtle) !important;
+  color: var(--ink-primary) !important;
+}
+
+.border-slate-700,
+.border-slate-800 {
+  border-color: var(--hairline) !important;
 }
 
 /* Inputs & Controls */
 input:not([type="radio"]):not([type="checkbox"]),
 textarea,
 select {
-  color: var(--text-primary);
+  color: var(--ink-primary);
   background-color: var(--bg-input);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--hairline-strong);
   border-radius: var(--radius-control);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
 }
 
 input::placeholder,
 textarea::placeholder {
-  color: var(--text-muted);
-  opacity: 0.85;
+  color: var(--ink-muted);
+  opacity: 0.9;
 }
 
 input:focus,
 textarea:focus,
 select:focus {
   outline: none;
-  border-color: var(--accent-main);
-  box-shadow: 0 0 0 3px var(--accent-ring);
+  background-color: #ffffff;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 4px var(--brand-ring);
 }
 
-/* Gender selector pills */
+/* Gender Pills */
+.gender-btn {
+  background-color: var(--bg-subtle);
+  border-color: var(--hairline);
+  color: var(--ink-primary);
+}
+
 .gender-btn:has(input:checked) {
-  border-color: var(--accent-main);
-  background-color: var(--accent-soft);
+  border-color: var(--brand);
+  background-color: var(--brand-tint);
+  color: var(--brand);
 }
 
-/* Buttons */
-.btn-primary {
-  background: var(--accent-main);
-  color: #06101d;
-  font-weight: 800;
+/* Primary & Secondary CTAs */
+.btn-primary,
+button.bg-amber-500 {
+  background: var(--brand) !important;
+  color: #ffffff !important;
+  font-weight: 700;
   border: 1px solid transparent;
   border-radius: var(--radius-control);
-  transition: transform 0.16s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 6px 18px var(--brand-ring);
+  transition: transform 0.16s ease, background-color 0.18s ease, box-shadow 0.18s ease;
 }
 
-.btn-primary:hover {
-  background: var(--accent-hover);
-  color: #ffffff;
+.btn-primary:hover,
+button.bg-amber-500:hover {
+  background: var(--brand-hover) !important;
   transform: translateY(-1px);
-  box-shadow: 0 8px 20px var(--accent-ring);
+  box-shadow: 0 10px 24px var(--brand-ring);
+}
+
+button:active,
+a:active {
+  transform: scale(0.985);
 }
 
 button:focus-visible,
 a:focus-visible {
-  outline: 2px solid var(--accent-main);
-  outline-offset: 2px;
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
 }
 
 .border-accent {
-  border-color: var(--accent-ring);
+  border-color: var(--brand-ring);
 }
 
 .text-accent {
-  color: var(--accent-main);
+  color: var(--brand);
 }
 
-/* Quiz selection states */
+/* Pending Duel Banner */
+#pendingDuelBanner {
+  background: var(--brand-tint) !important;
+  border-color: var(--brand-ring) !important;
+  color: var(--ink-primary) !important;
+}
+
+/* Quiz & Duel States */
 .quiz-opt-btn[data-selected] {
-  background-color: var(--accent-soft) !important;
-  border-color: var(--accent-main) !important;
+  background-color: var(--brand-tint) !important;
+  border-color: var(--brand) !important;
+  color: var(--ink-primary) !important;
 }
 
 .duel-opt-btn:disabled {
   cursor: not-allowed;
-  opacity: 0.92;
+  opacity: 0.85;
+}
+
+/* Subtle Entrance Motion */
+@keyframes qodratiFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+main > section:not(.hidden) {
+  animation: qodratiFadeUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* Scrollbar */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: var(--bg-subtle);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--border-strong);
+  background: rgba(15, 23, 42, 0.22);
   border-radius: 999px;
 }
 
