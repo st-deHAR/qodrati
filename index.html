@@ -247,13 +247,20 @@
     window.location.href = url.toString();
   };
 
-  window.continueAsGuestFirst = function () {
-    const authView = document.getElementById("view-auth");
-    if (authView) authView.classList.add("hidden");
-    if (typeof window.closeAuthModal === "function") window.closeAuthModal();
-    if (typeof window.switchTab === "function") window.switchTab("dashboard");
-  };
+ window.continueAsGuestFirst = function () {
+  try { sessionStorage.setItem("qodrati_guest_mode", "1"); } catch (_) {}
+  const authView = document.getElementById("view-auth");
+  if (authView) authView.classList.add("hidden");
+  if (typeof window.closeAuthModal === "function") window.closeAuthModal();
 
+  if (typeof window.enterGuestChallenge === "function") {
+    window.enterGuestChallenge("duel");
+    return;
+  }
+  if (typeof window.switchTab === "function") {
+    window.switchTab("challenge");
+  }
+};
   captureDuelInviteFromUrl();
 
   const originalOnAuthSuccess = window.onAuthSuccess;
