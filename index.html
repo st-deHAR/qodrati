@@ -82,7 +82,7 @@
                 <i class="fa-solid fa-chart-pie"></i> الرئيسية
             </button>
             <button onclick="switchTab('challenge')" id="tab-challenge" class="nav-tab px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition hover:bg-slate-700/50">
-                <i class="fa-solid fa-swords fa-fire text-amber-400"></i> التحدي والمبارزة
+                <i class="fa-solid fa-swords text-amber-400"></i> التحدي والمبارزة
             </button>
             <button onclick="switchTab('league')" id="tab-league" class="nav-tab px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition hover:bg-slate-700/50">
                 <i class="fa-solid fa-trophy text-yellow-400"></i> دوري قُدراتي العام
@@ -129,51 +129,144 @@
                 </div>
             </div>
 
-            <div class="custom-card p-8 rounded-2xl shadow-2xl relative overflow-hidden">
+            <div class="custom-card p-8 rounded-2xl shadow-2xl relative overflow-hidden max-w-md mx-auto">
                 <div class="text-center mb-6">
-                    <i class="fa-solid fa-user-graduate text-5xl text-accent mb-3"></i>
-                    <h2 class="text-2xl font-bold">تسجيل الدخول / حساب جديد</h2>
-                    <p class="text-sm text-slate-400 mt-1">اختر اسم المستخدم والجنس لتجهيز الثيم الخاص بك</p>
+                    <div class="w-12 h-12 rounded-2xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center mx-auto mb-3 text-sky-400 text-xl">
+                        <i class="fa-solid fa-user-graduate"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold tracking-tight">أهلاً بك في قُدراتي</h2>
+                    <p class="text-sm text-slate-400 mt-1">سجّل دخولك أو أنشئ حسابك لحفظ تقدمك ونقاطك</p>
                 </div>
+
+                <div id="pendingDuelBanner" class="hidden mb-4 p-3 rounded-xl bg-sky-500/10 border border-sky-400/30 text-xs text-sky-200 flex items-center justify-between gap-2">
+                    <span><i class="fa-solid fa-swords ml-1"></i> لديك دعوة تحدي 1v1 محفوظة: <strong id="pendingDuelCode" class="font-mono"></strong></span>
+                    <button type="button" onclick="resumePendingDuelRoom()" class="underline font-bold shrink-0">فتح الغرفة</button>
+                </div>
+
                 <form id="authForm" onsubmit="handleAuth(event)" class="space-y-4">
                     <div>
-                        <label class="block text-xs font-semibold mb-1 text-slate-300">اسم المستخدم</label>
-                        <input type="text" id="usernameInput" required placeholder="أدخل اسمك أو لقبك" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:outline-none focus:border-sky-500 text-sm">
+                        <label for="usernameInput" class="block text-xs font-semibold mb-1.5 text-slate-300">اسم المستخدم</label>
+                        <input type="text" id="usernameInput" required minlength="3" maxlength="20" placeholder="مثال: عمر أو سارة" class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 focus:outline-none focus:border-sky-400 text-sm transition">
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold mb-1 text-slate-300">كلمة المرور</label>
-                        <input type="password" id="passwordInput" required placeholder="******" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:outline-none focus:border-sky-500 text-sm">
+                        <label for="passwordInput" class="block text-xs font-semibold mb-1.5 text-slate-300">كلمة المرور</label>
+                        <input type="password" id="passwordInput" required minlength="6" placeholder="6 أحرف أو أكثر" class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 focus:outline-none focus:border-sky-400 text-sm transition">
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold mb-2 text-slate-300">الجنس (يحدد ألوان واستجابة الثيم)</label>
-                        <div class="grid grid-cols-2 gap-4">
-                            <label class="gender-btn flex items-center justify-center gap-2 p-3 rounded-xl border border-slate-700 cursor-pointer bg-slate-800/50 hover:bg-slate-700/50 transition">
-                                <input type="radio" name="gender" value="male" checked class="accent-sky-500">
-                                <i class="fa-solid fa-mars text-blue-400"></i>
-                                <span class="text-sm font-semibold">ولد (أزرق/رمادي)</span>
+                        <span class="block text-xs font-semibold mb-2 text-slate-300">الفئة</span>
+                        <div class="grid grid-cols-2 gap-3">
+                            <label class="gender-btn flex items-center justify-center gap-2 p-3 rounded-xl border border-slate-700 cursor-pointer bg-slate-900/60 hover:border-sky-400/60 transition">
+                                <input type="radio" name="gender" value="male" checked class="accent-sky-400">
+                                <i class="fa-solid fa-mars text-sky-400"></i>
+                                <span class="text-sm font-semibold">طالب</span>
                             </label>
-                            <label class="gender-btn flex items-center justify-center gap-2 p-3 rounded-xl border border-slate-700 cursor-pointer bg-slate-800/50 hover:bg-slate-700/50 transition">
-                                <input type="radio" name="gender" value="female" class="accent-pink-500">
+                            <label class="gender-btn flex items-center justify-center gap-2 p-3 rounded-xl border border-slate-700 cursor-pointer bg-slate-900/60 hover:border-pink-400/60 transition">
+                                <input type="radio" name="gender" value="female" class="accent-pink-400">
                                 <i class="fa-solid fa-venus text-pink-400"></i>
-                                <span class="text-sm font-semibold">بنت (وردي/أرجواني)</span>
+                                <span class="text-sm font-semibold">طالبة</span>
                             </label>
                         </div>
                     </div>
 
-                    <p class="text-[11px] text-amber-300 leading-relaxed">
-                        <i class="fa-solid fa-triangle-exclamation"></i>
-                        اسم المستخدم من 3 إلى 20 حرفًا ولا يمكن تغييره لاحقًا. لا توجد خاصية استرجاع لكلمة المرور، فاحفظها جيدًا.
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        احفظ كلمة مرورك في مكان آمن، ويفضّل اختيار اسم مستخدم واضح من 3 إلى 20 حرفًا.
                     </p>
 
-                    <button type="submit" class="w-full py-3 rounded-xl btn-primary font-bold text-sm shadow-lg mt-4 flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-right-to-bracket"></i> الدخول إلى المنصة
+                    <button type="submit" class="w-full py-3 rounded-xl btn-primary font-bold text-sm shadow-lg mt-2 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-arrow-left"></i> متابعة إلى المنصة
+                    </button>
+
+                    <button type="button" onclick="continueAsGuestFirst()" class="w-full py-2.5 rounded-xl border border-slate-700 bg-slate-900/60 hover:border-sky-400/60 text-slate-200 font-semibold text-xs flex items-center justify-center gap-2 transition">
+                        <i class="fa-solid fa-bolt text-amber-400"></i> متابعة كضيف أولاً
                     </button>
                 </form>
             </div>
         </section>
 
+<script>
+(function () {
+  const DUEL_ROOM_KEY = "qodrati_pending_duel_room";
+  const DUEL_TOKEN_KEY = "qodrati_pending_duel_token";
+  let isRedirectingToDuel = false;
+
+  function captureDuelInviteFromUrl() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const room = (params.get("room") || "").trim().toUpperCase();
+      const token = (params.get("token") || "").trim();
+      if (room) {
+        localStorage.setItem(DUEL_ROOM_KEY, room);
+        if (token) localStorage.setItem(DUEL_TOKEN_KEY, token);
+        else localStorage.removeItem(DUEL_TOKEN_KEY);
+      }
+      renderPendingDuelBanner();
+    } catch (_) {}
+  }
+
+  function getPendingDuelInvite() {
+    try {
+      const room = (localStorage.getItem(DUEL_ROOM_KEY) || "").trim().toUpperCase();
+      const token = (localStorage.getItem(DUEL_TOKEN_KEY) || "").trim();
+      return room ? { room, token } : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function clearPendingDuelInvite() {
+    try {
+      localStorage.removeItem(DUEL_ROOM_KEY);
+      localStorage.removeItem(DUEL_TOKEN_KEY);
+    } catch (_) {}
+  }
+
+  function renderPendingDuelBanner() {
+    const invite = getPendingDuelInvite();
+    const banner = document.getElementById("pendingDuelBanner");
+    const codeEl = document.getElementById("pendingDuelCode");
+    if (!banner || !codeEl) return;
+    if (invite?.room) {
+      codeEl.textContent = invite.room;
+      banner.classList.remove("hidden");
+    } else {
+      banner.classList.add("hidden");
+    }
+  }
+
+  window.resumePendingDuelRoom = function () {
+    if (isRedirectingToDuel) return;
+    const invite = getPendingDuelInvite();
+    if (!invite?.room) return;
+    isRedirectingToDuel = true;
+    const url = new URL("1v1.html", window.location.href);
+    url.searchParams.set("room", invite.room);
+    if (invite.token) url.searchParams.set("token", invite.token);
+    clearPendingDuelInvite();
+    window.location.href = url.toString();
+  };
+
+  window.continueAsGuestFirst = function () {
+    const authView = document.getElementById("view-auth");
+    if (authView) authView.classList.add("hidden");
+    if (typeof window.closeAuthModal === "function") window.closeAuthModal();
+    if (typeof window.switchTab === "function") window.switchTab("dashboard");
+  };
+
+  captureDuelInviteFromUrl();
+
+  const originalOnAuthSuccess = window.onAuthSuccess;
+  window.onAuthSuccess = function (...args) {
+    if (typeof originalOnAuthSuccess === "function") {
+      originalOnAuthSuccess.apply(this, args);
+    }
+    if (getPendingDuelInvite()?.room) {
+      window.resumePendingDuelRoom();
+    }
+  };
+})();
+</script>
         <!-- DASHBOARD VIEW -->
         <section id="view-dashboard" class="hidden space-y-6">
             <!-- Banner / Welcome -->
